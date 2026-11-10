@@ -6,7 +6,6 @@ import {
   type GagState,
   loadGagState,
   saveGagState,
-  bumpSurveillance,
 } from "@/lib/dossier-gags"
 
 export function useDossierGags() {
@@ -16,13 +15,6 @@ export function useDossierGags() {
     saveGagState(gags)
   }, [gags])
 
-  const noteSurveillance = useCallback((amount = 1) => {
-    setGags((prev) => ({
-      ...prev,
-      surveillance: bumpSurveillance(prev.surveillance, amount),
-    }))
-  }, [])
-
   const noteDecoyClick = useCallback((): GagSecret | null => {
     let unlocked: GagSecret | null = null
     setGags((prev) => {
@@ -30,17 +22,11 @@ export function useDossierGags() {
       if (decoyClicks >= 5 && !prev.secrets.includes("decoy-spam")) {
         unlocked = "decoy-spam"
         return {
-          ...prev,
           decoyClicks,
-          surveillance: bumpSurveillance(prev.surveillance, 2),
           secrets: [...prev.secrets, "decoy-spam"],
         }
       }
-      return {
-        ...prev,
-        decoyClicks,
-        surveillance: bumpSurveillance(prev.surveillance, 1),
-      }
+      return { ...prev, decoyClicks }
     })
     return unlocked
   }, [])
@@ -58,12 +44,10 @@ export function useDossierGags() {
   )
 
   const resetGags = useCallback(() => {
-    setGags({ surveillance: 0, decoyClicks: 0, secrets: [] })
+    setGags({ decoyClicks: 0, secrets: [] })
   }, [])
 
   return {
-    gags,
-    noteSurveillance,
     noteDecoyClick,
     unlockSecret,
     hasSecret,

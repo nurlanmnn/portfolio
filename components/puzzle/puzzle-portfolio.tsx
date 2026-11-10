@@ -1,9 +1,11 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { motion, AnimatePresence, useDragControls } from "framer-motion"
+import Link from "next/link"
+import { motion, AnimatePresence } from "framer-motion"
 import { X } from "lucide-react"
 import { DossierPanel, type PanelId } from "./dossier-panel"
+import { RecruiterActions } from "@/components/recruiter-actions"
 import { personalInfo } from "@/lib/data"
 import {
   loadPuzzleProgress,
@@ -12,7 +14,6 @@ import {
 } from "@/lib/puzzle-progress"
 import {
   clearanceLabel,
-  hrLabel,
   clearGagState,
   SECRET_TERMINAL,
   KONAMI_TOAST,
@@ -32,49 +33,51 @@ export interface PuzzlePieceDef {
   color: string
 }
 
+// Scatter positions (percent of the play zone) keep pieces in the side
+// gutters next to the board; they are only used at the `lg` breakpoint and up.
 const PIECES: PuzzlePieceDef[] = [
   {
     id: "about",
     label: "WHO???",
     hint: "identity unknown",
     rotation: -7,
-    scatter: { x: 0, y: 18 },
+    scatter: { x: 2, y: 16 },
     slot: { row: 0, col: 0 },
     color: "#fde047",
   },
   {
     id: "skills",
-    label: "TOOLS??",
-    hint: "suspicious stack",
+    label: "TOOLS",
+    hint: "the stack",
     rotation: 5,
-    scatter: { x: 72, y: 4 },
+    scatter: { x: 86, y: 12 },
     slot: { row: 0, col: 1 },
     color: "#86efac",
   },
   {
     id: "experience",
     label: "JOBS",
-    hint: "employment trauma",
+    hint: "work history",
     rotation: -4,
-    scatter: { x: 2, y: 72 },
+    scatter: { x: 3, y: 62 },
     slot: { row: 0, col: 2 },
     color: "#fda4af",
   },
   {
     id: "projects",
     label: "SHIPPED",
-    hint: "proof of life",
+    hint: "proof of work",
     rotation: 8,
-    scatter: { x: 74, y: 78 },
+    scatter: { x: 87, y: 66 },
     slot: { row: 1, col: 0 },
     color: "#93c5fd",
   },
   {
     id: "contact",
     label: "HIRE ME",
-    hint: "do not ignore",
+    hint: "open channel",
     rotation: -6,
-    scatter: { x: 68, y: 48 },
+    scatter: { x: 85, y: 40 },
     slot: { row: 1, col: 1 },
     color: "#c41e3a",
   },
@@ -83,29 +86,26 @@ const PIECES: PuzzlePieceDef[] = [
     label: "PDF",
     hint: "paper trail",
     rotation: 3,
-    scatter: { x: 4, y: 42 },
+    scatter: { x: 1, y: 40 },
     slot: { row: 1, col: 2 },
     color: "#d4d4d8",
   },
 ]
 
 const DECOYS = [
-  { id: "d1", label: "FREE INTERNSHIP", x: 42, y: 2, msg: "Nice try. This button only dispenses disappointment." },
-  { id: "d2", label: "DELETE SYSTEM32", x: 58, y: 92, msg: "HR has been notified. Just kidding. Or am I?" },
-  { id: "d3", label: "ACCEPT ALL COOKIES", x: 8, y: 92, msg: "You now own 47 tracking pixels. You're welcome." },
-  { id: "d4", label: "I AM A ROBOT", x: 90, y: 92, msg: "CAPTCHA failed. You seem human. Suspicious." },
+  { id: "d1", label: "DELETE SYSTEM32", msg: "Access denied. System32 lives to see another day." },
+  { id: "d2", label: "ACCEPT ALL COOKIES", msg: "No cookies here. This site doesn't track you." },
+  { id: "d3", label: "I AM A ROBOT", msg: "CAPTCHA failed. You seem human. Suspicious." },
 ]
 
-const SNARK = [
-  "That piece doesn't go there. Like my first internship application.",
-  "Nope. Try the slot that actually matches. Revolutionary concept.",
-  "Wrong hole. We're talking about puzzle pieces. Calm down.",
-  "HR says: 'Please assemble the dossier before asking for salary.'",
-  "So close. Emotionally, I mean. Spatially? Not even.",
+const MISS_LINES = [
+  "Not that slot. Match the label on the board.",
+  "Close, but no. Each tab has its own slot.",
+  "That file belongs somewhere else on the board.",
 ]
 
 const COMPLETE_MSG =
-  "DOSSIER COMPLETE. You may now pretend you found me organically."
+  "Dossier complete. Every file is open — click any tab to read it."
 
 const KONAMI = [
   "ArrowUp",
@@ -120,9 +120,25 @@ const KONAMI = [
   "a",
 ]
 
+function randomMiss() {
+  return MISS_LINES[Math.floor(Math.random() * MISS_LINES.length)]
+}
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(false)
+  useEffect(() => {
+    const mql = window.matchMedia(query)
+    const update = () => setMatches(mql.matches)
+    update()
+    mql.addEventListener("change", update)
+    return () => mql.removeEventListener("change", update)
+  }, [query])
+  return matches
+}
+
 function useSnackbar() {
   const [msg, setMsg] = useState<string | null>(null)
-  const timer = useRef<number>()
+  const timer = useRef<number | undefined>(undefined)
 
   const dismiss = useCallback(() => {
     setMsg(null)
@@ -144,136 +160,145 @@ function IntroOverlay({ onEnter }: { onEnter: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.05 }}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-ink/80 p-4 backdrop-blur-md"
     >
       <motion.div
         initial={{ y: 30, rotate: -2 }}
         animate={{ y: 0, rotate: 0 }}
         className="max-w-md border-4 border-ink bg-manilla p-6 shadow-[12px_12px_0_#c41e3a] sm:p-8"
       >
-        <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-stamp">
-          ⚠ Confidential — do not share on LinkedIn
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-stamp">
+          Case file · {personalInfo.name}
         </p>
         <h1 className="mt-3 font-display text-3xl uppercase leading-[0.95] text-ink sm:text-4xl">
           The Mammadli Box
         </h1>
-        <p className="mt-4 font-mono text-sm leading-relaxed text-ink/75">
-          You&apos;ve stumbled into a classified candidate dossier. Navigation is
-          broken on purpose. Drag the scattered evidence onto the board. Click
-          decoy buttons at your own risk.
+        <p className="mt-3 font-mono text-sm font-semibold text-ink">
+          {personalInfo.headline}
         </p>
-        <ul className="mt-4 space-y-1 font-mono text-xs text-ink/55">
-          <li>→ Drag puzzle tabs into the grid (or tap tab, then tap slot)</li>
-          <li>→ Click placed tabs to read files</li>
+        <p className="mt-4 font-mono text-sm leading-relaxed text-ink/75">
+          This portfolio is a puzzle. Put the six files on the evidence board
+          to open them — or skip straight to the quick view.
+        </p>
+        <ul className="mt-4 space-y-1 font-mono text-xs text-ink/70">
+          <li>→ Drag a tab onto its slot, or tap the tab and then the slot</li>
+          <li>→ Click a placed tab to read the file</li>
           <li>→ Type <span className="bg-highlighter px-1">help</span> in the terminal</li>
         </ul>
         <button
           onClick={onEnter}
           className="mt-6 w-full border-2 border-ink bg-stamp py-3 font-mono text-sm font-bold uppercase tracking-wider text-white shadow-[4px_4px_0_#1c1917] transition-transform hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#1c1917]"
         >
-          I swear I&apos;m a recruiter
+          Open the dossier
         </button>
-        <p className="mt-3 text-center font-mono text-[10px] italic text-ink/40">
-          (Students, friends, and confused relatives also welcome)
-        </p>
+        <Link
+          href="/overview"
+          className="mt-3 block w-full border-2 border-ink bg-white/70 py-3 text-center font-mono text-sm font-bold uppercase tracking-wider text-ink transition-colors hover:bg-highlighter"
+        >
+          Skip the puzzle → quick view
+        </Link>
       </motion.div>
     </motion.div>
   )
 }
 
+function PlacedPiece({ piece }: { piece: PuzzlePieceDef }) {
+  return (
+    <div
+      className="puzzle-piece-placed group pointer-events-none flex h-full w-full flex-col items-center justify-center border-2 border-ink p-2 transition-transform group-hover:scale-[1.03]"
+      style={{ backgroundColor: piece.color }}
+    >
+      <span
+        className={`font-display text-sm uppercase leading-none sm:text-base ${piece.id === "contact" ? "text-white" : ""}`}
+      >
+        {piece.label}
+      </span>
+      <span
+        className={`mt-1 font-mono text-xs uppercase ${piece.id === "contact" ? "text-white/85" : "text-ink/70"}`}
+      >
+        open file →
+      </span>
+    </div>
+  )
+}
+
 function PuzzlePiece({
   piece,
-  placed,
+  layout,
+  canDrag,
   selected,
   onSelect,
   onPlace,
-  onOpen,
-  showSnark,
+  onMiss,
 }: {
   piece: PuzzlePieceDef
-  placed: boolean
-  selected?: boolean
-  onSelect?: (id: PanelId) => void
+  layout: "scatter" | "tray"
+  canDrag: boolean
+  selected: boolean
+  onSelect: (id: PanelId) => void
   onPlace: (id: PanelId) => void
-  onOpen: (id: PanelId) => void
-  showSnark: (msg: string) => void
+  onMiss: () => void
 }) {
-  const controls = useDragControls()
-  const ref = useRef<HTMLDivElement>(null)
   const [dragging, setDragging] = useState(false)
-
-  if (placed) {
-    return (
-      <div
-        className="puzzle-piece-placed group pointer-events-none flex h-full w-full flex-col items-center justify-center border-2 border-ink p-2 transition-transform group-hover:scale-[1.03]"
-        style={{ backgroundColor: piece.color }}
-      >
-        <span className="font-display text-sm uppercase leading-none sm:text-base">
-          {piece.label}
-        </span>
-        <span className="mt-1 font-mono text-[9px] uppercase opacity-60 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-70">
-          open file →
-        </span>
-      </div>
-    )
-  }
-
-  const layerZ = dragging ? 100 : selected ? 60 : 50
+  const isContact = piece.id === "contact"
+  const scattered = layout === "scatter"
 
   return (
     <motion.div
-      ref={ref}
-      drag
-      dragControls={controls}
+      drag={canDrag}
       dragMomentum={false}
       dragElastic={0.08}
+      dragSnapToOrigin={!scattered}
       onDragStart={() => setDragging(true)}
       whileHover={{ scale: 1.04 }}
       whileDrag={{ scale: 1.08, rotate: 0, zIndex: 100 }}
-      onPointerUp={() => onSelect?.(piece.id)}
+      onTap={() => onSelect(piece.id)}
       onDragEnd={(_, info) => {
         setDragging(false)
         const slot = document.getElementById(`slot-${piece.id}`)
         if (!slot) return
-
-        const slotRect = slot.getBoundingClientRect()
-        const centerX = info.point.x
-        const centerY = info.point.y
-
+        const rect = slot.getBoundingClientRect()
+        const x = info.point.x - window.scrollX
+        const y = info.point.y - window.scrollY
         const inSlot =
-          centerX > slotRect.left &&
-          centerX < slotRect.right &&
-          centerY > slotRect.top &&
-          centerY < slotRect.bottom
-
-        if (inSlot) {
-          onPlace(piece.id)
-        } else {
-          showSnark(SNARK[Math.floor(Math.random() * SNARK.length)])
+          x > rect.left && x < rect.right && y > rect.top && y < rect.bottom
+        if (inSlot) onPlace(piece.id)
+        else onMiss()
+      }}
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
+      aria-label={`${piece.label} tab: ${piece.hint}`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onSelect(piece.id)
         }
       }}
-      className={`puzzle-piece-scatter pointer-events-auto absolute cursor-grab touch-none active:cursor-grabbing ${selected ? "ring-2 ring-stamp ring-offset-2" : ""}`}
+      className={`puzzle-piece-scatter pointer-events-auto ${scattered ? "absolute" : "relative"} ${canDrag ? "cursor-grab touch-none active:cursor-grabbing" : "cursor-pointer"} ${selected ? "ring-2 ring-stamp ring-offset-2 ring-offset-manilla" : ""}`}
       style={{
-        left: `${piece.scatter.x}%`,
-        top: `${piece.scatter.y}%`,
+        ...(scattered
+          ? { left: `${piece.scatter.x}%`, top: `${piece.scatter.y}%` }
+          : {}),
         rotate: dragging || selected ? 0 : piece.rotation,
-        zIndex: layerZ,
+        zIndex: dragging ? 100 : selected ? 60 : 50,
       }}
     >
       <div
-        className={`flex w-[88px] flex-col items-center border-2 border-ink px-2 py-3 shadow-[5px_5px_0_#1c1917] sm:w-[100px] ${selected ? "border-stamp" : ""}`}
+        className={`flex w-[100px] flex-col items-center border-2 px-2 py-3 shadow-[5px_5px_0_#1c1917] ${selected ? "border-stamp" : "border-ink"}`}
         style={{ backgroundColor: piece.color }}
       >
-        <span className="font-display text-xs uppercase sm:text-sm">
+        <span
+          className={`font-display text-sm uppercase ${isContact ? "text-white" : ""}`}
+        >
           {piece.label}
         </span>
-        <span className="mt-1 text-center font-mono text-[8px] uppercase leading-tight text-ink/55">
+        <span
+          className={`mt-1 text-center font-mono text-xs leading-tight ${isContact ? "text-white/85" : "text-ink/70"}`}
+        >
           {piece.hint}
         </span>
       </div>
-      <p className="mt-1 text-center font-mono text-[8px] uppercase tracking-widest text-ink/35">
-        drag me
-      </p>
     </motion.div>
   )
 }
@@ -286,8 +311,8 @@ function FakeTerminal({
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState("")
   const [history, setHistory] = useState<string[]>([
-    "> welcome to dossier-os v0.0.1 (definitely production ready)",
-    "> type 'help' if you're lost. 'secrets' if you're curious.",
+    "> welcome to dossier-os v0.0.1",
+    "> type 'help' for commands.",
   ])
   const historyRef = useRef<HTMLDivElement>(null)
 
@@ -304,7 +329,7 @@ function FakeTerminal({
     setHistory((h) => [
       ...h,
       `> ${raw}`,
-      response ?? "> command not found. try 'help' or 'hire'",
+      response ?? "> command not found. try 'help'",
     ])
     setInput("")
   }
@@ -315,7 +340,7 @@ function FakeTerminal({
         onClick={() => setOpen(!open)}
         className="border-t-2 border-r-2 border-ink bg-ink px-4 py-2 text-highlighter hover:bg-stamp"
       >
-        {open ? "▼ terminal" : "▲ terminal (click me)"}
+        {open ? "▼ terminal" : "▲ terminal"}
       </button>
       <AnimatePresence>
         {open && (
@@ -345,6 +370,7 @@ function FakeTerminal({
                 onChange={(e) => setInput(e.target.value)}
                 className="flex-1 bg-transparent py-2 pr-3 outline-none placeholder:text-green-900"
                 placeholder="help"
+                aria-label="Terminal command"
                 spellCheck={false}
               />
             </form>
@@ -363,14 +389,10 @@ export function PuzzlePortfolio() {
   const [activePanel, setActivePanel] = useState<PanelId | null>(null)
   const [complete, setComplete] = useState(false)
   const { msg, show, dismiss } = useSnackbar()
-  const {
-    gags,
-    noteSurveillance,
-    noteDecoyClick,
-    unlockSecret,
-    hasSecret,
-    resetGags,
-  } = useDossierGags()
+  const { noteDecoyClick, unlockSecret, hasSecret, resetGags } =
+    useDossierGags()
+  const isWide = useMediaQuery("(min-width: 1024px)")
+  const isTouch = useMediaQuery("(pointer: coarse)")
 
   useEffect(() => {
     if (!hydrated) return
@@ -389,7 +411,7 @@ export function PuzzlePortfolio() {
           document.documentElement.classList.add("dossier-cursor-golden")
           show(KONAMI_TOAST)
         } else {
-          show("Admin mode already unlocked. HR is still watching.")
+          show("Konami code already active. Enjoy the golden pin.")
         }
       }
     }
@@ -397,14 +419,6 @@ export function PuzzlePortfolio() {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [hydrated, hasSecret, unlockSecret, show])
-
-  const showSnark = useCallback(
-    (text: string) => {
-      show(text)
-      noteSurveillance()
-    },
-    [show, noteSurveillance]
-  )
 
   useEffect(() => {
     if (hasSecret("konami")) {
@@ -425,10 +439,6 @@ export function PuzzlePortfolio() {
       requestAnimationFrame(() => {
         if (saved.scrollY > 0) {
           window.scrollTo({ top: saved.scrollY, behavior: "auto" })
-        } else {
-          document
-            .getElementById("puzzle-board")
-            ?.scrollIntoView({ block: "center", behavior: "auto" })
         }
       })
     }
@@ -473,7 +483,11 @@ export function PuzzlePortfolio() {
   const handlePlace = (id: PanelId) => {
     setPlaced((prev) => new Set([...prev, id]))
     setSelected(null)
-    show(`File "${id}" archived. Click it to read.`)
+    show(`File "${id}" placed. Click it to read.`)
+  }
+
+  const handleSelect = (id: PanelId) => {
+    setSelected((current) => (current === id ? null : id))
   }
 
   const handleSlotTap = (slotId: PanelId) => {
@@ -486,15 +500,15 @@ export function PuzzlePortfolio() {
       return
     }
     if (selected) {
-      showSnark(SNARK[Math.floor(Math.random() * SNARK.length)])
+      show(randomMiss())
       return
     }
-    show("Pick up a tab first. They're scattered around like my sleep schedule.")
+    show("Pick up a tab first, then tap its slot.")
   }
 
   const handleRestart = (): boolean => {
     const ok = window.confirm(
-      "Burn the dossier and start from zero? All progress will be lost."
+      "Start the puzzle over? Placed files will be cleared."
     )
     if (!ok) return false
 
@@ -509,22 +523,25 @@ export function PuzzlePortfolio() {
     setComplete(false)
     dismiss()
     window.scrollTo({ top: 0, behavior: "smooth" })
-    show("Dossier incinerated. Please re-swearing-in as recruiter is required.")
     return true
   }
 
   const handleCommand = (cmd: string): string | null => {
     if (cmd === "help") {
-      return "> commands: help, secrets, ls, whoami, hire, reset, status, projects"
+      return "> commands: help, ls, whoami, projects, resume, hire, status, reset, secrets"
     }
     if (cmd === "secrets") {
-      return "> decoys raise HR score · footer is clickable · try rm -rf / · konami code exists"
+      return "> five decoy clicks · the footer is clickable · try rm -rf / · the konami code works"
     }
     if (cmd === "ls") {
-      return "> who???  tools??  jobs  shipped  hire_me  resume.pdf  (drag them)"
+      return "> who???  tools  jobs  shipped  hire_me  resume.pdf"
     }
     if (cmd === "whoami") {
-      return `> ${personalInfo.name} — ${personalInfo.role}`
+      return `> ${personalInfo.name} — ${personalInfo.headline}`
+    }
+    if (cmd === "resume") {
+      setActivePanel("resume")
+      return "> opening resume."
     }
     if (cmd === "hire" || cmd === "hire me") {
       setActivePanel("contact")
@@ -532,31 +549,28 @@ export function PuzzlePortfolio() {
         unlockSecret("hire-complete")
         show(HIRE_COMPLETE_TOAST)
       }
-      return complete
-        ? "> opening contact. dossier was already complete — impressive."
-        : "> opening contact protocol... good choice."
+      return "> opening contact info."
     }
     if (cmd === "sudo hire me") {
       setActivePanel("contact")
-      return "> permission denied. opening contact anyway because you're bold."
+      return "> permission granted. opening contact info."
     }
     if (cmd === "clear") {
-      return "> nice try. this terminal is glued to the screen."
+      return "> nice try. this terminal keeps its history."
     }
     if (cmd === "status") {
-      return `> dossier ${placed.size}/${PIECES.length} complete. HR patience: low.`
+      return `> dossier ${placed.size}/${PIECES.length} complete.`
     }
     if (cmd === "projects") {
       setActivePanel("projects")
-      return "> evidence locker unlocked."
+      return "> opening the evidence locker."
     }
     if (cmd === "reset" || cmd === "restart") {
       return handleRestart()
-        ? "> dossier wiped. begin again."
-        : "> reset cancelled. dossier survives."
+        ? "> dossier cleared. begin again."
+        : "> reset cancelled."
     }
     if (SECRET_TERMINAL[cmd]) {
-      noteSurveillance()
       return SECRET_TERMINAL[cmd]
     }
     return null
@@ -577,11 +591,19 @@ export function PuzzlePortfolio() {
   }
 
   const pct = Math.round((placed.size / PIECES.length) * 100)
-  const hr = hrLabel(gags.surveillance)
+  const remaining = PIECES.filter((p) => !placed.has(p.id))
+  const layout = isWide ? "scatter" : "tray"
+  const pieceProps = {
+    layout,
+    canDrag: !isTouch,
+    onSelect: handleSelect,
+    onPlace: handlePlace,
+    onMiss: () => show(randomMiss()),
+  } as const
 
   return (
     <div
-      className="puzzle-scene relative min-h-screen pb-20"
+      className="puzzle-scene relative min-h-screen overflow-x-hidden pb-20"
       style={{ backgroundColor: "#e8dcc4", color: "#1c1917" }}
     >
       <AnimatePresence>
@@ -593,152 +615,169 @@ export function PuzzlePortfolio() {
       <div className="pointer-events-none absolute inset-0 bg-grid-paper opacity-40" />
       <div className="pointer-events-none absolute inset-0 grain opacity-20" />
 
-      {/* Header — sticky so it never gets buried */}
-      <header className="sticky top-0 z-50 flex flex-wrap items-start justify-between gap-4 border-b-2 border-ink/10 bg-[#e8dcc4]/95 px-4 py-4 backdrop-blur-sm sm:px-8">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-ink/45">
+      <header className="sticky top-0 z-50 flex items-center justify-between gap-3 border-b-2 border-ink/10 bg-[#e8dcc4]/95 px-4 py-3 backdrop-blur-sm sm:px-8 sm:py-4">
+        <div className="min-w-0">
+          <p className="hidden font-mono text-xs uppercase tracking-[0.3em] text-ink/60 sm:block">
             Case #NM-2026-404
           </p>
-          <h1 className="font-display text-2xl uppercase leading-none text-ink sm:text-4xl">
+          <h1 className="font-display text-xl uppercase leading-none text-ink sm:text-4xl">
             {personalInfo.name}
           </h1>
-          <p className="mt-1 max-w-sm font-mono text-xs text-ink/55">
-            Subject dossier · assemble to proceed · no scroll wheel required
-          </p>
         </div>
-        <div className="flex items-start gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleRestart}
-            className="-rotate-1 border-2 border-ink bg-white/80 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-wider text-ink shadow-[3px_3px_0_#1c1917] transition-transform hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_#1c1917] sm:text-xs"
-            title="Reset dossier progress"
+            className="-rotate-1 border-2 border-ink bg-white/80 px-2 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-ink shadow-[3px_3px_0_#1c1917] transition-transform hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_#1c1917] sm:px-3 sm:py-2"
+            title="Start the puzzle over"
           >
-            ↺ Start over
+            ↺<span className="hidden sm:inline"> Start over</span>
           </button>
-          <div className="rotate-2 border-4 border-stamp px-4 py-2 text-center">
-            <p className="font-mono text-[10px] font-bold uppercase text-stamp">
+          <div
+            className="rotate-2 border-4 border-stamp px-2 py-1 text-center sm:px-4 sm:py-2"
+            aria-label={`Clearance ${pct}%`}
+          >
+            <p className="hidden font-mono text-xs font-bold uppercase text-stamp sm:block">
               Clearance
             </p>
-            <p className="font-display text-2xl text-stamp">{pct}%</p>
-            <p className="font-mono text-[8px] font-bold uppercase tracking-wider text-stamp/80">
+            <p className="font-display text-lg leading-none text-stamp sm:text-2xl">
+              {pct}%
+            </p>
+            <p className="hidden font-mono text-xs font-bold uppercase tracking-wider text-stamp/80 sm:block">
               {clearanceLabel(pct)}
             </p>
-            {hr && (
-              <p className="mt-0.5 font-mono text-[8px] uppercase tracking-wider text-ink/45">
-                HR: {hr}
-              </p>
-            )}
           </div>
         </div>
       </header>
 
-      {/* Play zone — pieces scatter inside here, not over the whole page */}
-      <div className="relative z-10 mx-auto min-h-[560px] max-w-3xl px-4 py-8 sm:min-h-[620px]">
-        {started &&
-          DECOYS.map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              className="absolute z-[55] border border-ink/30 bg-white/80 px-3 py-2 font-mono text-[9px] uppercase tracking-wider text-ink/50 transition-colors before:absolute before:-inset-2 before:content-[''] hover:border-stamp hover:text-stamp sm:text-[10px]"
-              style={{
-                left: `${d.x}%`,
-                top: `${d.y}%`,
-                transform: "rotate(-2deg)",
-              }}
-              onClick={() => handleDecoyClick(d.msg)}
-            >
-              {d.label}
-            </button>
-          ))}
+      <section className="relative z-10 mx-auto max-w-2xl px-4 pt-6">
+        <p className="font-mono text-sm font-semibold text-ink">
+          {personalInfo.headline}
+        </p>
+        <p className="mt-1 font-mono text-sm text-ink/70">
+          {personalInfo.role} · {personalInfo.quickFacts.location}
+        </p>
+        <div className="mt-4">
+          <RecruiterActions />
+        </div>
+      </section>
 
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 lg:min-h-[640px]">
         <div className="relative z-10 mx-auto max-w-2xl">
           <div
             id="puzzle-board"
             className="relative rotate-1 border-4 border-ink p-3 shadow-[8px_8px_0_#1c1917] sm:p-4"
             style={{ backgroundColor: "#ddd0b4" }}
           >
-          <p className="mb-3 text-center font-mono text-[10px] uppercase tracking-[0.25em] text-ink/45">
-            — evidence board — drop tabs here —
-          </p>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {PIECES.map((piece) => {
-              const isPlaced = placed.has(piece.id)
-              return (
-                <button
-                  key={piece.id}
-                  id={`slot-${piece.id}`}
-                  type="button"
-                  onClick={() =>
-                    isPlaced
-                      ? setActivePanel(piece.id)
-                      : handleSlotTap(piece.id)
-                  }
-                  className={`relative aspect-square border-2 border-dashed bg-white/30 text-left transition-colors ${
-                    selected === piece.id && !isPlaced
-                      ? "border-stamp bg-stamp/10 ring-2 ring-stamp ring-offset-1"
-                      : isPlaced
-                        ? "cursor-pointer border-ink/40 hover:border-stamp"
-                        : "border-ink/25"
-                  }`}
-                >
-                  {isPlaced ? (
-                    <PuzzlePiece
-                      piece={piece}
-                      placed
-                      onPlace={handlePlace}
-                      onOpen={setActivePanel}
-                      showSnark={showSnark}
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center p-2">
-                      <span className="text-center font-mono text-[9px] uppercase text-ink/25">
-                        {piece.hint}
-                      </span>
-                    </div>
-                  )}
-                </button>
-              )
-            })}
+            <p className="mb-3 text-center font-mono text-xs uppercase tracking-[0.2em] text-ink/60">
+              — evidence board —
+            </p>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              {PIECES.map((piece) => {
+                const isPlaced = placed.has(piece.id)
+                return (
+                  <button
+                    key={piece.id}
+                    id={`slot-${piece.id}`}
+                    type="button"
+                    onClick={() => handleSlotTap(piece.id)}
+                    aria-label={
+                      isPlaced
+                        ? `Open ${piece.label} file`
+                        : `Empty slot: ${piece.hint}`
+                    }
+                    className={`relative aspect-square border-2 border-dashed bg-white/30 text-left transition-colors ${
+                      selected && !isPlaced
+                        ? selected === piece.id
+                          ? "border-stamp bg-stamp/10 ring-2 ring-stamp ring-offset-1"
+                          : "border-ink/50"
+                        : isPlaced
+                          ? "cursor-pointer border-ink/40 hover:border-stamp"
+                          : "border-ink/40"
+                    }`}
+                  >
+                    {isPlaced ? (
+                      <PlacedPiece piece={piece} />
+                    ) : (
+                      <div className="flex h-full items-center justify-center p-2">
+                        <span className="text-center font-mono text-xs uppercase text-ink/55">
+                          {piece.hint}
+                        </span>
+                      </div>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+            {complete && (
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-4 text-center font-mono text-xs font-bold uppercase text-stamp"
+              >
+                ★ dossier complete — every file is open ★
+              </motion.p>
+            )}
           </div>
-          {complete && (
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-4 text-center font-mono text-xs font-bold uppercase text-stamp"
-            >
-              ★ dossier complete — you win nothing except my email ★
-            </motion.p>
+
+          {started && !isWide && remaining.length > 0 && (
+            <div className="mt-8">
+              <p className="mb-3 text-center font-mono text-xs uppercase tracking-[0.2em] text-ink/60">
+                {isTouch
+                  ? "tap a tab, then tap its slot"
+                  : "drag a tab onto its slot"}
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                {remaining.map((piece) => (
+                  <PuzzlePiece
+                    key={piece.id}
+                    piece={piece}
+                    selected={selected === piece.id}
+                    {...pieceProps}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {started && (
+            <div className="mt-10 hidden flex-wrap justify-center gap-3 sm:flex">
+              {DECOYS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className="-rotate-2 border border-ink/30 bg-white/80 px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink/60 transition-colors hover:border-stamp hover:text-stamp"
+                  onClick={() => handleDecoyClick(d.msg)}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
           )}
         </div>
-        </div>
 
-        {/* Scattered pieces — above board so they never slide underneath */}
-        {started && (
+        {started && isWide && (
           <div className="pointer-events-none absolute inset-0 z-50">
-            {PIECES.filter((p) => !placed.has(p.id)).map((piece) => (
+            {remaining.map((piece) => (
               <PuzzlePiece
                 key={piece.id}
                 piece={piece}
-                placed={false}
                 selected={selected === piece.id}
-                onSelect={setSelected}
-                onPlace={handlePlace}
-                onOpen={setActivePanel}
-                showSnark={showSnark}
+                {...pieceProps}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* Snackbar */}
       <AnimatePresence>
         {msg && (
           <motion.div
             initial={{ opacity: 0, y: 20, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, y: 10, x: "-50%" }}
-            className="fixed bottom-20 left-1/2 z-[70] flex max-w-sm items-start gap-3 border-2 border-ink bg-highlighter py-3 pl-4 pr-2 font-mono text-xs shadow-[4px_4px_0_#1c1917]"
+            role="status"
+            className="fixed bottom-20 left-1/2 z-[70] flex w-[calc(100%-2rem)] max-w-sm items-start gap-3 border-2 border-ink bg-highlighter py-3 pl-4 pr-2 font-mono text-xs shadow-[4px_4px_0_#1c1917]"
           >
             <p className="flex-1 leading-relaxed">{msg}</p>
             <button
@@ -757,10 +796,11 @@ export function PuzzlePortfolio() {
       <FakeTerminal onCommand={handleCommand} />
 
       <footer
-        className="relative z-10 mt-24 px-4 pb-8 text-center font-mono text-[10px] uppercase tracking-widest text-ink/35"
+        className="relative z-10 mt-16 px-4 pb-8 text-center font-mono text-xs uppercase tracking-widest text-ink/55"
         onClick={handleFooterClick}
       >
-        © {new Date().getFullYear()} · no cookies were harmed · yes this is a real portfolio
+        © {new Date().getFullYear()} {personalInfo.name} · yes, this is a real
+        portfolio
       </footer>
     </div>
   )

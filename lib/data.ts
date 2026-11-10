@@ -42,6 +42,7 @@ export interface PersonalInfo {
   github: string
   resume: string
   bio: string
+  headline: string
   quickFacts: {
     education: string
     location: string
@@ -61,6 +62,8 @@ export const personalInfo: PersonalInfo = {
   github: "https://github.com/nurlanmnn",
   resume: "/Nurlan_Mammadli_Resume.pdf",
   bio: "Computer Science student at the University of Central Florida, AI Evaluator at Handshake AI, and Software Engineering Intern at Brown & Brown. I build native iOS apps, full-stack web platforms, and AI-powered developer tooling.",
+  headline:
+    "CS @ UCF ’27 · SWE Intern @ Brown & Brown · AI Evaluator @ Handshake AI",
   quickFacts: {
     education: "B.S. Computer Science @ UCF (Expected May 2027)",
     location: "Orlando, Florida",

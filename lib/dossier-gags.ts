@@ -7,13 +7,11 @@ export type GagSecret =
   | "hire-complete"
 
 export interface GagState {
-  surveillance: number
   decoyClicks: number
   secrets: GagSecret[]
 }
 
 const defaultGagState = (): GagState => ({
-  surveillance: 0,
   decoyClicks: 0,
   secrets: [],
 })
@@ -25,8 +23,8 @@ export function loadGagState(): GagState {
     if (!raw) return defaultGagState()
     const parsed = JSON.parse(raw) as Partial<GagState>
     return {
-      ...defaultGagState(),
-      ...parsed,
+      decoyClicks:
+        typeof parsed.decoyClicks === "number" ? parsed.decoyClicks : 0,
       secrets: Array.isArray(parsed.secrets) ? parsed.secrets : [],
     }
   } catch {
@@ -53,46 +51,27 @@ export function clearGagState() {
 }
 
 export function clearanceLabel(pct: number): string {
-  if (pct >= 100) return "INTERVIEW???"
+  if (pct >= 100) return "CLEARED"
   if (pct >= 50) return "PARTIAL FILE"
   if (pct > 0) return "UNDER REVIEW"
   return "UNVERIFIED"
 }
 
-export function hrLabel(level: number): string | null {
-  if (level >= 12) return "PLS STOP"
-  if (level >= 8) return "ELEVATED"
-  if (level >= 4) return "NOTED"
-  if (level > 0) return "LOW"
-  return null
-}
-
-export function bumpSurveillance(current: number, amount = 1): number {
-  return Math.min(15, current + amount)
-}
-
-export const PANEL_LOAD_LINES = [
-  "Scanning for red flags…",
-  "Checking LeetCode history…",
-  "Cross-referencing HR database…",
-]
-
 export const SECRET_TERMINAL: Record<string, string> = {
   "rm -rf /": "> nice try. this is a portfolio, not production.",
-  debug: "> bug found: you're still here. feature, not bug.",
-  "42": "> answer: probably hire me.",
-  "cat resume.pdf": "> [REDACTED] ...skills... ...UCF... ...available now...",
-  sudo: "> password: please. access: emotionally denied.",
+  debug: "> no bugs found. the decoy buttons are working as intended.",
+  "42": "> correct. now try 'projects'.",
+  "cat resume.pdf": "> binary file. type 'resume' to download it instead.",
+  sudo: "> sudo: you are not in the sudoers file. this incident will be reported (to no one).",
 }
 
-export const KONAMI_TOAST =
-  "Admin access granted (not really). Cursor upgraded."
+export const KONAMI_TOAST = "Konami code accepted. Golden pushpin unlocked."
 
 export const DECOY_SPAM_TOAST =
-  "Persistence logged. HR has opened a second folder on you."
+  "Five decoys in. You test every button — that's a QA mindset."
 
 export const FOOTER_TOAST =
-  "Yes, this counts as a portfolio. No, I won't explain the puzzle."
+  "Yes, this counts as a portfolio. The quick view is up top if you need it."
 
 export const HIRE_COMPLETE_TOAST =
-  "Full dossier + hire command? You're either a recruiter or a completionist."
+  "Full dossier and the hire command. Thorough — you'd fit right in."

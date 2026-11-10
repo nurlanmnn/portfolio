@@ -5,9 +5,9 @@ import { ExternalLink, Github, Calendar, User } from "lucide-react"
 import type { Metadata } from "next"
 
 interface ProjectPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 export async function generateStaticParams() {
@@ -19,7 +19,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
-  const project = projects.find((p) => p.slug === params.slug)
+  const { slug } = await params
+  const project = projects.find((p) => p.slug === slug)
 
   if (!project) {
     return {
@@ -33,8 +34,9 @@ export async function generateMetadata({
   }
 }
 
-export default function ProjectPage({ params }: ProjectPageProps) {
-  const project = projects.find((p) => p.slug === params.slug)
+export default async function ProjectPage({ params }: ProjectPageProps) {
+  const { slug } = await params
+  const project = projects.find((p) => p.slug === slug)
 
   if (!project) {
     notFound()
@@ -48,7 +50,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
           <BackToDossier />
 
           <div className="mt-8 rotate-[-0.5deg] border-4 border-ink bg-white/70 p-6 shadow-[10px_10px_0_#c41e3a] sm:p-8">
-            <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-stamp">
+            <p className="font-mono text-xs uppercase tracking-[0.35em] text-stamp">
               Exhibit — Case File
             </p>
             <h1 className="mt-2 font-display text-4xl uppercase leading-none sm:text-5xl">
@@ -77,7 +79,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
               {project.tech.map((tech) => (
                 <span
                   key={tech}
-                  className="border border-ink/25 bg-manilla px-2 py-1 font-mono text-[10px]"
+                  className="border border-ink/25 bg-manilla px-2 py-1 font-mono text-xs"
                 >
                   {tech}
                 </span>

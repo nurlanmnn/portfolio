@@ -62,7 +62,7 @@ export function DossierCursor() {
     }
   }, [x, y])
 
-  if (!enabled || !visible) return null
+  if (!enabled || !visible || mode === "pointer") return null
 
   return (
     <motion.div
@@ -72,8 +72,8 @@ export function DossierCursor() {
     >
       <motion.div
         animate={{
-          scale: clicking ? 0.92 : mode === "pointer" ? 1.06 : 1,
-          rotate: mode === "grab" ? -28 : mode === "pointer" ? 8 : 0,
+          scale: clicking ? 0.92 : 1,
+          rotate: mode === "grab" ? -28 : 0,
         }}
         transition={{ duration: 0.12, ease: "easeOut" }}
         className="-translate-x-1/2 -translate-y-[8px] will-change-transform"
@@ -82,7 +82,7 @@ export function DossierCursor() {
           <div className="dossier-cursor-text-bar" />
         ) : (
           <div
-            className={`dossier-cursor-pin ${mode === "pointer" ? "is-target" : ""} ${mode === "grab" ? "is-grab" : ""} ${clicking ? "is-pressed" : ""}`}
+            className={`dossier-cursor-pin ${mode === "grab" ? "is-grab" : ""} ${clicking ? "is-pressed" : ""}`}
           >
             <span className="dossier-cursor-pin-head" />
             <span className="dossier-cursor-pin-needle" aria-hidden />

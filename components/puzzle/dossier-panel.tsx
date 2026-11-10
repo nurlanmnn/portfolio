@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { X, Github, Mail, Linkedin, Download } from "lucide-react"
+import { useState } from "react"
+import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer"
+import { Layout, LayoutContent } from "@astryxdesign/core/Layout"
+import { Github, Mail, Linkedin, Download } from "lucide-react"
 import Link from "next/link"
 import {
   personalInfo,
@@ -11,7 +12,6 @@ import {
   skills,
 } from "@/lib/data"
 import { savePuzzleScroll } from "@/lib/puzzle-progress"
-import { PANEL_LOAD_LINES } from "@/lib/dossier-gags"
 
 export type PanelId =
   | "about"
@@ -26,34 +26,34 @@ const panelMeta: Record<
   { title: string; subtitle: string; stamp: string }
 > = {
   about: {
-    title: "SUBJECT FILE",
-    subtitle: "Who even is this person?",
-    stamp: "VERIFIED HUMAN",
+    title: "Subject file",
+    subtitle: "About me",
+    stamp: "VERIFIED",
   },
   skills: {
-    title: "ARMORY MANIFEST",
-    subtitle: "Tools they might know (allegedly)",
-    stamp: "UNAUDITED",
+    title: "Armory manifest",
+    subtitle: "Skills & tools",
+    stamp: "IN USE",
   },
   experience: {
-    title: "EMPLOYMENT RECORD",
-    subtitle: "Places that let them in the building",
-    stamp: "NO REFUNDS",
+    title: "Employment record",
+    subtitle: "Experience",
+    stamp: "ON RECORD",
   },
   projects: {
-    title: "EVIDENCE LOCKER",
-    subtitle: "Things that actually shipped",
-    stamp: "EXHIBIT A–C",
+    title: "Evidence locker",
+    subtitle: "Shipped projects",
+    stamp: "EXHIBITS",
   },
   contact: {
-    title: "CONTACT PROTOCOL",
-    subtitle: "Do not panic. Just email.",
+    title: "Contact protocol",
+    subtitle: "Get in touch",
     stamp: "OPEN CHANNEL",
   },
   resume: {
-    title: "PAPER TRAIL",
-    subtitle: "For people who still print things",
-    stamp: "PDF INSIDE",
+    title: "Paper trail",
+    subtitle: "Resume",
+    stamp: "PDF",
   },
 }
 
@@ -63,84 +63,58 @@ interface DossierPanelProps {
 }
 
 export function DossierPanel({ panel, onClose }: DossierPanelProps) {
-  const [loading, setLoading] = useState(false)
-  const [loadLine, setLoadLine] = useState(PANEL_LOAD_LINES[0])
-  const seenPanels = useRef<Set<PanelId>>(new Set())
-
-  useEffect(() => {
-    if (!panel) return
-
-    if (seenPanels.current.has(panel)) {
-      setLoading(false)
-      return
-    }
-
-    seenPanels.current.add(panel)
-    setLoadLine(
-      PANEL_LOAD_LINES[Math.floor(Math.random() * PANEL_LOAD_LINES.length)]
-    )
-    setLoading(true)
-    const timer = window.setTimeout(() => setLoading(false), 480)
-    return () => window.clearTimeout(timer)
-  }, [panel])
+  // Drawer keeps its children mounted while it slides out, so keep showing
+  // the last panel instead of blanking it mid-animation.
+  const [shown, setShown] = useState<PanelId>("about")
+  if (panel && panel !== shown) setShown(panel)
+  const meta = panelMeta[shown]
 
   return (
-    <AnimatePresence>
-      {panel && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm"
-            onClick={onClose}
+    <Drawer
+      isOpen={panel !== null}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      label={meta.subtitle}
+      width={560}
+      experimental={{ isFullWidthOnMobile: true }}
+    >
+      <Layout
+        header={
+          <DrawerHeader
+            title={
+              <span className="font-display text-2xl uppercase leading-none sm:text-3xl">
+                {meta.subtitle}
+              </span>
+            }
+            subtitle={
+              <span className="font-mono text-xs uppercase tracking-[0.3em] text-ink/60">
+                {meta.title}
+              </span>
+            }
+            endContent={
+              <span className="hidden rotate-6 border-4 border-stamp px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-widest text-stamp sm:inline-block">
+                {meta.stamp}
+              </span>
+            }
+            onOpenChange={(open) => {
+              if (!open) onClose()
+            }}
+            hasDivider
           />
-          <motion.aside
-            initial={{ x: "100%", rotate: 2 }}
-            animate={{ x: 0, rotate: 0 }}
-            exit={{ x: "100%", rotate: -2 }}
-            transition={{ type: "spring", damping: 28, stiffness: 260 }}
-            className="dossier-panel fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-lg flex-col overflow-hidden border-l-4 border-stamp shadow-[-12px_0_40px_rgba(0,0,0,0.35)] sm:max-w-xl"
-          >
-            <div className="relative shrink-0 border-b-2 border-dashed border-ink/20 bg-manilla-dark px-5 py-4">
-              <div className="absolute -right-3 top-4 rotate-12 border-4 border-stamp px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-stamp opacity-90">
-                {panelMeta[panel].stamp}
-              </div>
-              <button
-                onClick={onClose}
-                className="absolute right-4 top-4 rounded border-2 border-ink bg-highlighter p-1.5 transition-transform hover:rotate-90"
-                aria-label="Close dossier"
-              >
-                <X className="h-4 w-4" />
-              </button>
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-ink/50">
-                {panelMeta[panel].title}
-              </p>
-              <h2 className="mt-1 font-display text-2xl uppercase leading-none text-ink sm:text-3xl">
-                {panelMeta[panel].subtitle}
-              </h2>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-5 pb-10">
-              {loading ? (
-                <p className="animate-pulse font-mono text-xs text-ink/50">
-                  {loadLine}
-                </p>
-              ) : (
-                <>
-                  {panel === "about" && <AboutContent />}
-                  {panel === "skills" && <SkillsContent />}
-                  {panel === "experience" && <ExperienceContent />}
-                  {panel === "projects" && <ProjectsContent />}
-                  {panel === "contact" && <ContactContent />}
-                  {panel === "resume" && <ResumeContent />}
-                </>
-              )}
-            </div>
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+        }
+        content={
+          <LayoutContent>
+            {shown === "about" && <AboutContent />}
+            {shown === "skills" && <SkillsContent />}
+            {shown === "experience" && <ExperienceContent />}
+            {shown === "projects" && <ProjectsContent />}
+            {shown === "contact" && <ContactContent />}
+            {shown === "resume" && <ResumeContent />}
+          </LayoutContent>
+        }
+      />
+    </Drawer>
   )
 }
 
@@ -161,17 +135,13 @@ function AboutContent() {
             key={label}
             className="rotate-[0.5deg] border-2 border-ink bg-white/60 p-3 shadow-[3px_3px_0_#1c1917]"
           >
-            <p className="text-[10px] uppercase tracking-widest text-ink/45">
+            <p className="text-xs uppercase tracking-widest text-ink/60">
               {label}
             </p>
             <p className="mt-1 font-bold">{value}</p>
           </div>
         ))}
       </div>
-      <p className="text-xs italic text-ink/50">
-        Handwritten note: &ldquo;Please don&apos;t make me do another LeetCode
-        hard in an onsite.&rdquo;
-      </p>
     </div>
   )
 }
@@ -212,17 +182,17 @@ function ExperienceContent() {
           className="relative border-2 border-ink bg-white/55 p-4 shadow-[5px_5px_0_#1c1917]"
           style={{ transform: `rotate(${i % 2 === 0 ? -0.8 : 0.6}deg)` }}
         >
-          <span className="absolute -right-2 -top-2 bg-stamp px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+          <span className="absolute -right-2 -top-2 bg-stamp px-2 py-0.5 font-mono text-xs font-bold text-white">
             #{i + 1}
           </span>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-stamp">
+          <p className="font-mono text-xs uppercase tracking-widest text-stamp">
             {exp.period}
           </p>
           <h3 className="font-display text-xl uppercase">{exp.title}</h3>
-          <p className="font-mono text-xs text-ink/60">
+          <p className="font-mono text-xs text-ink/70">
             {exp.company} · {exp.location}
           </p>
-          <ul className="mt-3 space-y-2 font-mono text-xs leading-relaxed text-ink/80">
+          <ul className="mt-3 space-y-2 font-mono text-sm leading-relaxed text-ink/85">
             {exp.description.map((line) => (
               <li key={line} className="flex gap-2">
                 <span className="text-stamp">▸</span>
@@ -243,30 +213,30 @@ function ProjectsContent() {
         <article
           key={project.id}
           className="group border-2 border-ink bg-white/60 p-4 shadow-[4px_4px_0_#1c1917] transition-transform hover:-translate-y-0.5"
-          style={{ transform: `rotate(${i === 1 ? 1.2 : -0.5}deg)` }}
+          style={{ transform: `rotate(${i % 2 === 1 ? 0.8 : -0.5}deg)` }}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-mono text-[10px] text-stamp">{project.year}</p>
+              <p className="font-mono text-xs text-stamp">{project.year}</p>
               <h3 className="font-display text-xl uppercase">{project.title}</h3>
             </div>
             <Link
               href={`/projects/${project.slug}`}
               scroll={false}
               onClick={() => savePuzzleScroll("projects")}
-              className="shrink-0 border-2 border-ink bg-highlighter px-2 py-1 font-mono text-[10px] font-bold uppercase hover:bg-stamp hover:text-white"
+              className="shrink-0 border-2 border-ink bg-highlighter px-2 py-1 font-mono text-xs font-bold uppercase hover:bg-stamp hover:text-white"
             >
               Case file →
             </Link>
           </div>
-          <p className="mt-2 font-mono text-xs leading-relaxed text-ink/75">
+          <p className="mt-2 font-mono text-sm leading-relaxed text-ink/80">
             {project.shortDescription}
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {project.tech.slice(0, 5).map((t) => (
               <span
                 key={t}
-                className="bg-manilla-dark px-1.5 py-0.5 font-mono text-[10px]"
+                className="bg-manilla-dark px-1.5 py-0.5 font-mono text-xs"
               >
                 {t}
               </span>
@@ -280,7 +250,7 @@ function ProjectsContent() {
               className="mt-3 inline-flex items-center gap-1 font-mono text-xs text-stamp underline-offset-2 hover:underline"
             >
               <Github className="h-3 w-3" />
-              github evidence
+              View on GitHub
             </a>
           )}
         </article>
@@ -292,9 +262,9 @@ function ProjectsContent() {
 function ContactContent() {
   return (
     <div className="space-y-4 font-mono text-sm">
-      <p className="border-2 border-dashed border-stamp bg-stamp/5 p-4 text-center text-xs uppercase tracking-wider">
-        Congratulations. You found the secret &ldquo;please hire me&rdquo;
-        button disguised as a contact form.
+      <p className="text-ink/80">
+        Open to software engineering internships and new-grad roles. Email is
+        the fastest way to reach me.
       </p>
       <a
         href={`mailto:${personalInfo.email}`}
@@ -326,11 +296,11 @@ function ResumeContent() {
   return (
     <div className="flex flex-col items-center gap-6 py-8 text-center font-mono">
       <div className="rotate-[-3deg] border-4 border-ink bg-white p-8 shadow-[8px_8px_0_#c41e3a]">
-        <p className="text-[10px] uppercase tracking-[0.4em] text-ink/40">
-          Official Document
+        <p className="text-xs uppercase tracking-[0.4em] text-ink/60">
+          Official document
         </p>
         <p className="mt-2 font-display text-3xl uppercase">Resume.pdf</p>
-        <p className="mt-2 text-xs text-ink/50">Version: probably current</p>
+        <p className="mt-2 text-xs text-ink/60">{personalInfo.name}</p>
       </div>
       <a
         href={personalInfo.resume}
@@ -338,12 +308,8 @@ function ResumeContent() {
         className="inline-flex items-center gap-2 border-2 border-ink bg-stamp px-6 py-3 font-bold uppercase text-white shadow-[4px_4px_0_#1c1917] transition-transform hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#1c1917]"
       >
         <Download className="h-4 w-4" />
-        Smuggle PDF out
+        Download resume
       </a>
-      <p className="max-w-xs text-xs italic text-ink/45">
-        Warning: opening this file may cause a recruiter to appear within 3–5
-        business days.
-      </p>
     </div>
   )
 }

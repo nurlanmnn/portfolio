@@ -1,5 +1,19 @@
-@tailwind base;
-@tailwind components;
+/*
+ * Tailwind v3 emits unlayered CSS, which would beat every Astryx layer, so its
+ * base and components are wrapped in the named layers declared in layers.css.
+ */
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "../themes/dossier/dossier.css";
+
+@layer tw-base {
+  @tailwind base;
+}
+
+@layer tw-components {
+  @tailwind components;
+}
+
 @tailwind utilities;
 
 @layer base {
@@ -158,6 +172,32 @@ html.dossier-cursor-active * {
 html.dossier-cursor-active input,
 html.dossier-cursor-active textarea {
   cursor: text !important;
+}
+
+html.dossier-cursor-active
+  :is(a, button, [role="button"], label, summary):not(.puzzle-piece-scatter),
+html.dossier-cursor-active
+  :is(a, button, label, summary)
+  *:not(.puzzle-piece-scatter, .puzzle-piece-scatter *) {
+  cursor: pointer !important;
+}
+
+/* Open dialogs render in the top layer, above the custom cursor. */
+html.dossier-cursor-active:has(dialog[open]) *,
+html.dossier-cursor-active:has(dialog[open]) dialog::backdrop {
+  cursor: auto !important;
+}
+
+html.dossier-cursor-active:has(dialog[open])
+  :is(a, button, [role="button"], label, summary),
+html.dossier-cursor-active:has(dialog[open])
+  :is(a, button, [role="button"], label, summary)
+  * {
+  cursor: pointer !important;
+}
+
+html:has(dialog[open]) .dossier-cursor-root {
+  display: none;
 }
 
 /* Pushpin cursor */

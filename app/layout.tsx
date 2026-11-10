@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import { Bungee, IBM_Plex_Mono } from "next/font/google"
+import "./layers.css"
 import "./globals.css"
 import { personalInfo } from "@/lib/data"
 import { DossierCursor } from "@/components/puzzle/dossier-cursor"
+import { Providers } from "./providers"
 
 const bungee = Bungee({
   weight: "400",
@@ -19,9 +21,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nurlanmammadli.dev"),
   title: `${personalInfo.name} — The Mammadli Box`,
-  description:
-    "A puzzle portfolio. Assemble the dossier. Try not to click the decoy buttons.",
+  description: `${personalInfo.headline}. ${personalInfo.bio}`,
   keywords: [
     "Nurlan Mammadli",
     "Software Engineer",
@@ -42,7 +44,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `${personalInfo.name} — The Mammadli Box`,
-    description: personalInfo.bio,
+    description: personalInfo.headline,
   },
   robots: {
     index: true,
@@ -60,8 +62,10 @@ export default function RootLayout({
       <body
         className={`${bungee.variable} ${ibmPlexMono.variable} font-mono antialiased`}
       >
-        <DossierCursor />
-        {children}
+        <Providers>
+          <DossierCursor />
+          {children}
+        </Providers>
       </body>
     </html>
   )
