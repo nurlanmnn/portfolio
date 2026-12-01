@@ -29,7 +29,6 @@ export default function Home() {
   return (
     <div className="page">
       <header className="topbar">
-        <span className="muted">{personalInfo.quickFacts.location}</span>
         <nav aria-label="Primary">
           <ul>
             <li>

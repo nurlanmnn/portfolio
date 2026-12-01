@@ -144,6 +144,10 @@ ul {
   font-size: var(--step--1);
 }
 
+.topbar nav {
+  margin-left: auto;
+}
+
 .topbar nav ul {
   display: flex;
   gap: 20px;
