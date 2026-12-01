@@ -1,53 +1,44 @@
-import type { Metadata } from "next"
-import { Bungee, IBM_Plex_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Roboto_Flex } from "next/font/google"
 import "./globals.css"
 import { personalInfo } from "@/lib/data"
-import { DossierCursor } from "@/components/puzzle/dossier-cursor"
 
-const bungee = Bungee({
-  weight: "400",
+const robotoFlex = Roboto_Flex({
   subsets: ["latin"],
-  variable: "--font-bungee",
+  axes: ["wdth", "slnt", "opsz", "GRAD"],
+  variable: "--font-flex",
   display: "swap",
 })
 
-const ibmPlexMono = IBM_Plex_Mono({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-ibm-plex-mono",
-  display: "swap",
-})
+const description = `${personalInfo.headline}. ${personalInfo.bio}`
 
 export const metadata: Metadata = {
-  title: `${personalInfo.name} — The Mammadli Box`,
-  description:
-    "A puzzle portfolio. Assemble the dossier. Try not to click the decoy buttons.",
-  keywords: [
-    "Nurlan Mammadli",
-    "Software Engineer",
-    "Computer Science",
-    "UCF",
-    "Portfolio",
-  ],
+  metadataBase: new URL("https://nurlanmammadli.vercel.app"),
+  title: personalInfo.name,
+  description,
   authors: [{ name: personalInfo.name }],
   creator: personalInfo.name,
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://nurlanmammadli.dev",
-    title: `${personalInfo.name} — The Mammadli Box`,
-    description: personalInfo.bio,
+    url: "https://nurlanmammadli.vercel.app",
+    title: personalInfo.name,
+    description: personalInfo.headline,
     siteName: personalInfo.name,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${personalInfo.name} — The Mammadli Box`,
-    description: personalInfo.bio,
+    title: personalInfo.name,
+    description: personalInfo.headline,
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0f" },
+  ],
 }
 
 export default function RootLayout({
@@ -56,11 +47,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body
-        className={`${bungee.variable} ${ibmPlexMono.variable} font-mono antialiased`}
-      >
-        <DossierCursor />
+    <html lang="en" className={robotoFlex.variable}>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
         {children}
       </body>
     </html>
