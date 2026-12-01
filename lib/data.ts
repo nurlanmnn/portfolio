@@ -36,8 +36,6 @@ export interface PersonalInfo {
   role: string
   location: string
   email: string
-  phone: string
-  phoneDisplay: string
   linkedin: string
   github: string
   resume: string
@@ -56,18 +54,16 @@ export const personalInfo: PersonalInfo = {
   role: "Computer Science Student & Software Engineer",
   location: "Orlando, Florida, United States",
   email: "nurlanmmadli1@gmail.com",
-  phone: "+1-407-276-1783",
-  phoneDisplay: "+1 (***) ***-****",
   linkedin: "https://linkedin.com/in/nurlan-mammadli",
   github: "https://github.com/nurlanmnn",
   resume: "/Nurlan_Mammadli_Resume.pdf",
-  bio: "Computer Science student at the University of Central Florida, AI Evaluator at Handshake AI, and Software Engineering Intern at Brown & Brown. I build native iOS apps, full-stack web platforms, and AI-powered developer tooling.",
+  bio: "I'm finishing a Computer Science degree at the University of Central Florida (May 2027). I build native iOS apps, full-stack products, and AI developer tooling. This past summer I built an LLM-powered pull-request review pipeline at Brown & Brown; one of my apps is live on the App Store.",
   headline:
-    "CS @ UCF ’27 · SWE Intern @ Brown & Brown · AI Evaluator @ Handshake AI",
+    "Software engineer · CS @ UCF ’27 · iOS, full-stack, AI tooling",
   quickFacts: {
     education: "B.S. Computer Science @ UCF (Expected May 2027)",
     location: "Orlando, Florida",
-    lookingFor: "Software engineering opportunities",
+    lookingFor: "New-grad software engineering roles, 2027",
     learning: "AI/ML, native iOS, hackathon-grade full stack",
   },
 }

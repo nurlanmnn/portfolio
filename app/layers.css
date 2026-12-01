@@ -1,7 +1,0 @@
-/*
- * Cascade order: Astryx reset < Tailwind base < Astryx components < Astryx theme
- * < Tailwind components < (unlayered) Tailwind utilities. A layer's rank is set by
- * the first stylesheet that names it, so this file must be imported before any
- * other CSS in app/layout.tsx.
- */
-@layer reset, tw-base, astryx-base, astryx-theme, tw-components;
