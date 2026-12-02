@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Roboto_Flex } from "next/font/google"
 import "./globals.css"
 import { personalInfo } from "@/lib/data"
+import { siteUrl } from "@/lib/site"
 
 const robotoFlex = Roboto_Flex({
   subsets: ["latin"],
@@ -13,7 +14,7 @@ const robotoFlex = Roboto_Flex({
 const description = `${personalInfo.headline}. ${personalInfo.bio}`
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nurlanmammadli.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title: personalInfo.name,
   description,
   authors: [{ name: personalInfo.name }],
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://nurlanmammadli.vercel.app",
+    url: siteUrl,
     title: personalInfo.name,
     description: personalInfo.headline,
     siteName: personalInfo.name,

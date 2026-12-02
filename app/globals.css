@@ -549,6 +549,50 @@ details[open] .plus {
   margin-left: 18px;
 }
 
+.shots {
+  display: grid;
+  gap: 28px 20px;
+  margin-top: clamp(48px, 8vh, 88px);
+}
+
+.shots-phone {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.shots-wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shots-wide figure:first-child {
+  grid-column: 1 / -1;
+}
+
+.shots figure {
+  margin: 0;
+}
+
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.shots-wide img {
+  border-radius: 6px;
+}
+
+/* The captures are cropped to the phone, so the corners follow its shape. */
+.shots-phone img {
+  border-radius: 15.8% 15.8% 0 0 / 7.4% 7.4% 0 0;
+}
+
+.shots figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
 .case-section {
   display: grid;
   grid-template-columns: var(--label-col) var(--body-col);
@@ -683,6 +727,14 @@ details[open] .plus {
   .timeline .role {
     grid-column: 2;
     color: var(--muted);
+  }
+
+  .shots-phone {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shots-wide {
+    grid-template-columns: 1fr;
   }
 
   .case-section h2 {

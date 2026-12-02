@@ -39,7 +39,7 @@ Voice: direct, confident, specific; numbers over adjectives. Not jokey.
 
 ## Evidence on Hand
 
-Real: projects, metrics, and experience in `lib/data.ts`; App Store link for PickUp UCF; GitHub repos. No testimonials, press, or screenshots of the apps exist in the repo; do not fabricate them.
+Real: projects, metrics, and experience in `lib/data.ts`; App Store link for PickUp UCF; GitHub repos. Screenshots of PickUp UCF (from its App Store listing) and FlashPlanner (from Devpost) are in `public/projects/`. No testimonials or press exist; do not fabricate them.
 
 ## Product Principles
 

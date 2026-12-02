@@ -189,7 +189,7 @@ export function LivingName({
           <span key={line} className="line">
             {Array.from(line).map((ch, i) => (
               <span key={i} className="l">
-                {ch}
+                {ch === " " ? "\u00a0" : ch}
               </span>
             ))}
           </span>

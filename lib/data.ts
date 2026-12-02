@@ -1,3 +1,11 @@
+export interface Shot {
+  src: string
+  alt: string
+  caption: string
+  width: number
+  height: number
+}
+
 export interface Project {
   id: string
   slug: string
@@ -9,6 +17,8 @@ export interface Project {
   tech: string[]
   github?: string
   demo?: string
+  devpost?: string
+  shots?: { kind: "phone" | "wide"; items: Shot[] }
   highlights: string[]
   problem?: string
   contributions?: string
@@ -76,7 +86,7 @@ export const projects: Project[] = [
     description:
       "An AI-assisted pipeline for an Army-sponsored UCF Senior Design project that classifies Protobuf schema changes, finds affected code across Python, TypeScript, and C#, and drafts patches for human review.",
     shortDescription:
-      "AI-assisted Protobuf migration pipeline with impact analysis and LLM patch drafting.",
+      "Finds code broken by Protobuf schema changes: 137 of 137 known sites located.",
     year: "Aug 2026–Present",
     role: "UCF Senior Design",
     tech: [
@@ -109,7 +119,7 @@ export const projects: Project[] = [
     description:
       "A native iOS app for UCF students to discover, create, join, and chat in pickup sports sessions with UCF email verification and real-time data. Released on the App Store.",
     shortDescription:
-      "Native iOS app on the App Store for UCF pickup sports sessions.",
+      "Native iOS app for UCF pickup sports, live on the App Store.",
     year: "Oct 2025–Present",
     role: "Personal Project · App Store",
     tech: [
@@ -119,8 +129,40 @@ export const projects: Project[] = [
       "PostgreSQL",
       "Edge Functions",
     ],
-    github: "https://github.com/nurlanmnn/pickup-ucf",
     demo: "https://apps.apple.com/us/app/pickup-ucf/id6810728702",
+    shots: {
+      kind: "phone",
+      items: [
+        {
+          src: "/projects/pickup-ucf/discover.webp",
+          width: 720,
+          height: 1536,
+          alt: "Discover screen listing tonight's games, with a countdown and 8 of 10 players joined.",
+          caption: "Discover games",
+        },
+        {
+          src: "/projects/pickup-ucf/detail.webp",
+          width: 720,
+          height: 1536,
+          alt: "Basketball game screen with a court diagram, start time, and player roster.",
+          caption: "Game and roster",
+        },
+        {
+          src: "/projects/pickup-ucf/map.webp",
+          width: 720,
+          height: 1536,
+          alt: "Campus map with a pin for each upcoming game.",
+          caption: "Map view",
+        },
+        {
+          src: "/projects/pickup-ucf/chat.webp",
+          width: 720,
+          height: 1536,
+          alt: "Group chat between players in a game.",
+          caption: "Session chat",
+        },
+      ],
+    },
     highlights: [
       "Released on the App Store for UCF students",
       "Native iOS app with UCF email verification and real-time data",
@@ -174,7 +216,7 @@ export const projects: Project[] = [
     description:
       "An AI hackathon practice platform that evaluates project pitches, provides category-specific feedback, and compares submissions against 106 simulated competitors.",
     shortDescription:
-      "AI pitch practice with rubric feedback and simulated hackathon placement.",
+      "AI pitch practice, scored against 106 simulated hackathon competitors.",
     year: "Knight Hacks 2026",
     role: "Knight Hacks 2026",
     tech: [
@@ -207,9 +249,9 @@ export const projects: Project[] = [
     description:
       "A personalized trip planner from ShellHacks 2026 that builds timed, multi-day itineraries from interests, budget, pace, and transportation preferences.",
     shortDescription:
-      "Timed multi-day trip planner that orders stops around real constraints.",
+      "Trip planner that orders stops around real constraints, built in 36 hours.",
     year: "ShellHacks 2026",
-    role: "ShellHacks 2026",
+    role: "ShellHacks 2026 · Team of four",
     tech: [
       "Python",
       "FastAPI",
@@ -217,9 +259,35 @@ export const projects: Project[] = [
       "Google Maps APIs",
       "OR-Tools",
     ],
-    github: "https://github.com/s4nsec/shellhacks-flashplanner",
+    devpost: "https://devpost.com/software/flashplanner",
+    shots: {
+      kind: "wide",
+      items: [
+        {
+          src: "/projects/flashplanner/day.webp",
+          width: 2000,
+          height: 1014,
+          alt: "A planned day in Montreal: a timed list of stops beside a map showing the route between them.",
+          caption: "A planned day, with travel time between stops",
+        },
+        {
+          src: "/projects/flashplanner/preferences.webp",
+          width: 1100,
+          height: 1100,
+          alt: "Trip form with start and finish times, interests, and walk, transit, or ride options.",
+          caption: "Trip preferences",
+        },
+        {
+          src: "/projects/flashplanner/stop.webp",
+          width: 1100,
+          height: 1100,
+          alt: "Details for the Old Port of Montreal stop: visit length, walking time, and rating, beside the route map.",
+          caption: "Details for one stop",
+        },
+      ],
+    },
     highlights: [
-      "Built at ShellHacks 2026",
+      "Built in 36 hours at ShellHacks 2026",
       "Timed, multi-day itineraries from interests, budget, pace, and transportation",
       "Gemini, Google Places, weather forecasts, and real travel times",
       "OR-Tools orders stops around opening hours and user constraints",
@@ -229,7 +297,7 @@ export const projects: Project[] = [
     contributions:
       "Built a personalized trip planner that creates timed, multi-day itineraries. Combined Gemini, Google Places, weather forecasts, and real travel times with OR-Tools to choose and order stops around opening hours and user constraints.",
     challenges:
-      "Ordering stops so opening hours, travel time, weather, and preferences all hold at once, instead of producing a list that only looks good on paper.",
+      "Listing popular places is easy; making them fit a real day is not. Opening hours, travel time, weather, meals, and budget all affect each other, so OR-Tools decides which places fit and in what order, with fallbacks where the Google APIs have gaps.",
   },
 ]
 
@@ -287,33 +355,22 @@ export const skills: SkillCategory[] = [
       "JavaScript",
       "Swift",
       "Java",
-      "C",
       "C++",
       "C#",
       "SQL",
-      "HTML",
-      "CSS",
-      "Bash",
     ],
   },
   {
     name: "Frameworks & Libraries",
     skills: [
       "React Native",
-      "Expo",
       "SwiftUI",
       "React",
       "Node.js",
       "Express.js",
-      "Django",
-      "Django REST Framework",
       "FastAPI",
       "PyTorch",
-      "TensorFlow",
-      "scikit-learn",
-      "pandas",
       "Three.js",
-      "SQLAlchemy",
     ],
   },
   {
@@ -322,29 +379,17 @@ export const skills: SkillCategory[] = [
       "PostgreSQL",
       "MongoDB",
       "Supabase",
-      "Neon",
-      "Azure",
       "Azure DevOps",
       "GitHub Actions",
       "Docker",
-      "Kubernetes",
-      "CI/CD",
     ],
   },
   {
     name: "Developer Tools",
     skills: [
       "Git",
-      "Git worktrees",
-      "Jira",
       "VS Code Extension API",
-      "REST APIs",
-      "Pandoc",
-      "XWiki",
-      "Selenium",
-      "Beautiful Soup",
       "Hugging Face",
-      "Vite",
       "pytest",
       "Protocol Buffers",
       "Tree-sitter",
