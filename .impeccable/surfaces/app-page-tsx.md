@@ -13,7 +13,7 @@ Chosen by the user (pinned, overrides the roll): quiet, elegant index layout aft
 
 ## Direction contract
 
-THESIS: One living object, everything else quiet. The name is the only thing that moves; the rest is a calm, scannable index. Refuses the category default of a dark hero with buttons over a grid of project cards.
+THESIS: One living object, everything else quiet. Type is the only material that moves: the name leads, and at the user's request row titles, project titles and the next-project link answer the cursor with the same font axes. At rest the page is a calm, scannable index, Experience before Projects. Refuses the category default of a dark hero with buttons over a grid of project cards.
 
 OWN-WORLD: Neutral near-white ground (#fafafa) with ink #121212, one grey for secondary text, hairline rules, no cards, no shadows, no colour except a single ink-blue for focus and selection. One family, Roboto Flex: the name shows its whole axis range, everything else is small and regular. Dark variant follows the system.
 

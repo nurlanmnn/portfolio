@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowRight } from "@/components/icons"
+import { LivingName } from "@/components/living-name"
+import { LivingTitle } from "@/components/living-title"
 import { personalInfo, projects } from "@/lib/data"
 
 interface ProjectPageProps {
@@ -51,7 +53,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       </header>
 
       <main id="main">
-        <h1 className="case-title">{project.title}</h1>
+        <LivingName
+          key={project.slug}
+          className="case-title"
+          lines={project.title.split(" ")}
+          rest={250}
+          intro={false}
+        />
         <p className="case-lede">{project.description}</p>
 
         <dl className="facts">
@@ -126,7 +134,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </h2>
           <div>
             <Link href={`/projects/${next.slug}`}>
-              {next.title}
+              <LivingTitle text={next.title} rest={300} />
               <ArrowRight />
             </Link>
           </div>
