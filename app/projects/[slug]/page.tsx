@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowRight } from "@/components/icons"
 import { LivingName } from "@/components/living-name"
 import { LivingTitle } from "@/components/living-title"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { personalInfo, projects } from "@/lib/data"
 
 interface ProjectPageProps {
@@ -63,6 +64,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </li>
           </ul>
         </nav>
+        <ThemeToggle />
       </header>
 
       <main id="main">

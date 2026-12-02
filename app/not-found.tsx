@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "@/components/icons"
 import { LivingName } from "@/components/living-name"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { personalInfo } from "@/lib/data"
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function NotFound() {
           <ArrowLeft />
           {personalInfo.name}
         </Link>
+        <ThemeToggle />
       </header>
       <main id="main">
         <LivingName

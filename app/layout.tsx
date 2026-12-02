@@ -42,13 +42,19 @@ export const viewport: Viewport = {
   ],
 }
 
+// Runs before first paint so a saved theme never flashes the other one.
+const restoreTheme = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={robotoFlex.variable}>
+    <html lang="en" className={robotoFlex.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: restoreTheme }} />
+      </head>
       <body>
         <a className="skip" href="#main">
           Skip to content

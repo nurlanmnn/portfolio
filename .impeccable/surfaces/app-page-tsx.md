@@ -15,7 +15,7 @@ Chosen by the user (pinned, overrides the roll): quiet, elegant index layout aft
 
 THESIS: One living object, everything else quiet. Type is the only material that moves: the name leads, and at the user's request row titles, project titles and the next-project link answer the cursor with the same font axes. At rest the page is a calm, scannable index, Experience before Projects. Refuses the category default of a dark hero with buttons over a grid of project cards.
 
-OWN-WORLD: Neutral near-white ground (#fafafa) with ink #121212, one grey for secondary text, hairline rules, no cards, no shadows, no colour except a single ink-blue for focus and selection. One family, Roboto Flex: the name shows its whole axis range, everything else is small and regular. Dark variant follows the system.
+OWN-WORLD: Neutral near-white ground (#fafafa) with ink #121212, one grey for secondary text, hairline rules, no cards, no shadows, no colour except a single ink-blue for focus and selection. One family, Roboto Flex: the name shows its whole axis range, everything else is small and regular. Dark variant follows the system until the visitor uses the header toggle.
 
 STORY: The visitor plays with the name for a few seconds, reads one paragraph and three timeline rows, scans the index, and opens a project, the resume, or email.
 

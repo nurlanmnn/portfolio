@@ -31,7 +31,7 @@ A CS student (UCF, May 2027) who ships real things across the stack: a native iO
 - No jokes about internships, hiring, "hire me" gags, or fake-system pranks.
 - Phone number is not shown publicly; email, LinkedIn, GitHub are the contact channels.
 - Must work well on mobile and meet WCAG 2.2 AA; motion respects `prefers-reduced-motion`.
-- No theme toggle required. No profile photo required.
+- A light/dark toggle sits in the header; it follows the system until used. No profile photo required.
 
 ## Brand Commitments
 

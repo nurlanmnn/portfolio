@@ -16,8 +16,9 @@
   color-scheme: light dark;
 }
 
+/* Keep these two dark blocks identical: system default, then chosen. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0e0e0f;
     --ink: #ececec;
     --muted: #9b9b9b;
@@ -26,6 +27,21 @@
     --focus: #8fa0ff;
     --select: #2a3170;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e0e0f;
+  --ink: #ececec;
+  --muted: #9b9b9b;
+  --rule: #252527;
+  --hover: #18181a;
+  --focus: #8fa0ff;
+  --select: #2a3170;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 *,
@@ -159,6 +175,50 @@ ul {
 
 .topbar a:hover {
   text-decoration: underline;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 160ms ease-out;
+}
+
+.theme-toggle:hover {
+  background: var(--hover);
+}
+
+.theme-toggle svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.theme-toggle .to-light,
+:root[data-theme="dark"] .theme-toggle .to-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .to-light {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .to-dark {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle .to-light {
+    display: block;
+  }
 }
 
 /* ---------- living name ---------- */

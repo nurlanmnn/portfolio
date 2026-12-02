@@ -3,6 +3,7 @@ import { CopyEmail } from "@/components/copy-email"
 import { LivingName } from "@/components/living-name"
 import { LivingTitle } from "@/components/living-title"
 import { ArrowUpRight, Plus } from "@/components/icons"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { experiences, personalInfo, projects, skills } from "@/lib/data"
 
 function shortYear(period: string) {
@@ -44,6 +45,7 @@ export default function Home() {
             </li>
           </ul>
         </nav>
+        <ThemeToggle />
       </header>
 
       <main id="main">
