@@ -1,6 +1,9 @@
 import Link from "next/link"
+import { CopyEmail } from "@/components/copy-email"
 import { LivingName } from "@/components/living-name"
+import { LivingTitle } from "@/components/living-title"
 import { ArrowUpRight, Plus } from "@/components/icons"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { experiences, personalInfo, projects, skills } from "@/lib/data"
 
 function shortYear(period: string) {
@@ -42,14 +45,15 @@ export default function Home() {
             </li>
           </ul>
         </nav>
+        <ThemeToggle />
       </header>
 
       <main id="main">
         <section className="hero" aria-label="Introduction">
           <LivingName lines={["Nurlan", "Mammadli"]} />
           <p className="hint" aria-hidden="true">
-            <span className="pointer">Move your cursor across my name.</span>
-            <span className="touch">Drag a finger across my name.</span>
+            <span className="pointer">Move your cursor across my name, or click it.</span>
+            <span className="touch">Drag a finger across my name, or tap it.</span>
           </p>
 
           <div className="intro">
@@ -81,26 +85,6 @@ export default function Home() {
 
           <div className="group">
             <h3>
-              Projects<span className="count">[{projects.length}]</span>
-            </h3>
-            <ul className="rows">
-              {projects.map((p) => (
-                <li key={p.slug}>
-                  <Link className="row" href={`/projects/${p.slug}`}>
-                    <span className="title">{p.title}</span>
-                    <span className="desc">{p.shortDescription}</span>
-                    <span className="meta">
-                      {shortYear(p.year)}
-                      <ArrowUpRight />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="group">
-            <h3>
               Experience<span className="count">[{experiences.length}]</span>
             </h3>
             <ul className="rows">
@@ -108,7 +92,7 @@ export default function Home() {
                 <li key={e.id}>
                   <details>
                     <summary className="row">
-                      <span className="title">{e.company.split(",")[0]}</span>
+                      <LivingTitle className="title" text={e.company.split(",")[0]} />
                       <span className="desc">{e.title}</span>
                       <span className="meta">
                         {e.period.replace(/\s*–\s*/, "–")}
@@ -134,6 +118,26 @@ export default function Home() {
           </div>
 
           <div className="group">
+            <h3>
+              Projects<span className="count">[{projects.length}]</span>
+            </h3>
+            <ul className="rows">
+              {projects.map((p) => (
+                <li key={p.slug}>
+                  <Link className="row" href={`/projects/${p.slug}`}>
+                    <LivingTitle className="title" text={p.title} />
+                    <span className="desc">{p.shortDescription}</span>
+                    <span className="meta">
+                      {shortYear(p.year)}
+                      <ArrowUpRight />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="group">
             <h3>Stack</h3>
             <ul className="rows">
               {skills.map((s) => (
@@ -149,7 +153,7 @@ export default function Home() {
             <h3>Contact</h3>
             <ul className="rows">
               {contact.map((c) => (
-                <li key={c.label}>
+                <li key={c.label} className={c.label === "Email" ? "has-copy" : undefined}>
                   <a
                     className="row"
                     href={c.href}
@@ -157,12 +161,13 @@ export default function Home() {
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
                   >
-                    <span className="title">{c.label}</span>
+                    <LivingTitle className="title" text={c.label} />
                     <span className="desc">{c.value}</span>
                     <span className="meta">
                       <ArrowUpRight />
                     </span>
                   </a>
+                  {c.label === "Email" && <CopyEmail email={c.value} />}
                 </li>
               ))}
             </ul>

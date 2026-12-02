@@ -16,8 +16,9 @@
   color-scheme: light dark;
 }
 
+/* Keep these two dark blocks identical: system default, then chosen. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0e0e0f;
     --ink: #ececec;
     --muted: #9b9b9b;
@@ -26,6 +27,21 @@
     --focus: #8fa0ff;
     --select: #2a3170;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e0e0f;
+  --ink: #ececec;
+  --muted: #9b9b9b;
+  --rule: #252527;
+  --hover: #18181a;
+  --focus: #8fa0ff;
+  --select: #2a3170;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 *,
@@ -161,6 +177,50 @@ ul {
   text-decoration: underline;
 }
 
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 160ms ease-out;
+}
+
+.theme-toggle:hover {
+  background: var(--hover);
+}
+
+.theme-toggle svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.theme-toggle .to-light,
+:root[data-theme="dark"] .theme-toggle .to-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .to-light {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .to-dark {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle .to-light {
+    display: block;
+  }
+}
+
 /* ---------- living name ---------- */
 
 .hero {
@@ -179,9 +239,14 @@ ul {
   cursor: default;
 }
 
-.living-name .line {
+.living-name .line,
+.case-title .line {
   display: block;
   white-space: nowrap;
+}
+
+.case-title .l {
+  display: inline-block;
 }
 
 .living-name .l {
@@ -311,7 +376,7 @@ ul {
 
 .row {
   display: grid;
-  grid-template-columns: minmax(10rem, 3fr) minmax(0, 6fr) auto;
+  grid-template-columns: 12.5rem minmax(0, 1fr) auto;
   gap: 20px;
   align-items: baseline;
   padding: 9px 10px;
@@ -328,6 +393,7 @@ summary.row:hover {
 
 .row .title {
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .row .desc {
@@ -373,9 +439,67 @@ details[open] .plus {
   transform: rotate(45deg);
 }
 
+/* Opening a role unrolls it; browsers without support just open it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        height 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 160ms ease-out,
+        content-visibility 240ms allow-discrete;
+    }
+
+    details[open]::details-content {
+      height: auto;
+      opacity: 1;
+      transition-duration: 380ms, 300ms, 380ms;
+    }
+  }
+}
+
+.has-copy {
+  position: relative;
+}
+
+.copy {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  translate: 0 -50%;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition:
+    color 160ms ease-out,
+    font-variation-settings 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.copy:hover,
+.copy[data-state="copied"],
+.copy[data-state="failed"] {
+  color: var(--ink);
+}
+
+.copy[data-state="copied"] {
+  font-variation-settings: "wght" 800, "slnt" -10, "opsz" 14;
+}
+
 .detail {
   display: grid;
-  grid-template-columns: minmax(10rem, 3fr) minmax(0, 6fr) auto;
+  grid-template-columns: 12.5rem minmax(0, 1fr) auto;
   gap: 20px;
   padding: 2px 0 18px;
 }
@@ -399,7 +523,7 @@ details[open] .plus {
 
 .stack-row {
   display: grid;
-  grid-template-columns: minmax(10rem, 3fr) minmax(0, 6fr) auto;
+  grid-template-columns: 12.5rem minmax(0, 1fr) auto;
   gap: 20px;
   padding: 9px 0;
 }
@@ -445,6 +569,10 @@ details[open] .plus {
   font-size: clamp(3rem, 11vw, 8.5rem);
   line-height: 0.92;
   letter-spacing: -0.035em;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
   font-weight: 250;
   font-variation-settings: "opsz" 144;
   text-wrap: balance;
@@ -479,6 +607,50 @@ details[open] .plus {
 
 .facts dd a + a {
   margin-left: 18px;
+}
+
+.shots {
+  display: grid;
+  gap: 28px 20px;
+  margin-top: clamp(48px, 8vh, 88px);
+}
+
+.shots-phone {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.shots-wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shots-wide figure:first-child {
+  grid-column: 1 / -1;
+}
+
+.shots figure {
+  margin: 0;
+}
+
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.shots-wide img {
+  border-radius: 6px;
+}
+
+/* The captures are cropped to the phone, so the corners follow its shape. */
+.shots-phone img {
+  border-radius: 15.8% 15.8% 0 0 / 7.4% 7.4% 0 0;
+}
+
+.shots figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--step--1);
 }
 
 .case-section {
@@ -579,6 +751,14 @@ details[open] .plus {
     gap: 2px 16px;
   }
 
+  .row .title {
+    white-space: normal;
+  }
+
+  .copy {
+    top: 21px;
+  }
+
   .row .desc {
     grid-column: 1 / 2;
     grid-row: 2;
@@ -607,6 +787,14 @@ details[open] .plus {
   .timeline .role {
     grid-column: 2;
     color: var(--muted);
+  }
+
+  .shots-phone {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shots-wide {
+    grid-template-columns: 1fr;
   }
 
   .case-section h2 {
