@@ -218,7 +218,7 @@ export const projects: Project[] = [
     shortDescription:
       "AI pitch practice, scored against 106 simulated hackathon competitors.",
     year: "Knight Hacks 2026",
-    role: "Knight Hacks 2026",
+    role: "Knight Hacks 2026 · Team of three",
     tech: [
       "Python",
       "FastAPI",
@@ -229,6 +229,33 @@ export const projects: Project[] = [
       "Neon PostgreSQL",
     ],
     github: "https://github.com/XavierS31/LennyRoasts",
+    devpost: "https://devpost.com/software/lenny-roasts",
+    shots: {
+      kind: "wide",
+      items: [
+        {
+          src: "/projects/lenny-roasts/exterior.webp",
+          width: 1896,
+          height: 1170,
+          alt: "3D model of a UCF engineering building at sunset, beside a form for describing a hackathon idea.",
+          caption: "Describe an idea outside the 3D engineering building",
+        },
+        {
+          src: "/projects/lenny-roasts/atrium.webp",
+          width: 1280,
+          height: 660,
+          alt: "3D atrium full of competitors, with the project's rubric scores on the left and rival ratings on the right.",
+          caption: "Scores and rivals in the atrium (sample data)",
+        },
+        {
+          src: "/projects/lenny-roasts/awards.webp",
+          width: 1280,
+          height: 660,
+          alt: "Lenny, a green dragon, on stage at a simulated awards ceremony in front of a seated audience.",
+          caption: "Simulated awards ceremony (sample data)",
+        },
+      ],
+    },
     highlights: [
       "Built at Knight Hacks 2026",
       "Evaluates pitches with category-specific feedback against 106 simulated competitors",
@@ -240,7 +267,7 @@ export const projects: Project[] = [
     contributions:
       "Built an AI practice platform that scores pitches, compares them against simulated submissions, and surfaces rubric breakdowns and placement ranges. Integrated Qwen3 through Hugging Face, FastAPI background jobs, and Neon PostgreSQL, with an interactive Three.js campus for exploring results.",
     challenges:
-      "Running LLM evaluations and competitor comparisons in the background while keeping the 3D experience responsive and persisting rubric and placement data reliably.",
+      "Making the comparison fair. Valid JSON can still contain bad judgment, so each category gets three scoring runs under the same settings, and code, not the model, computes averages, eligibility, and rankings. We left out tracks a text-based judge could not assess, such as hardware and design.",
   },
   {
     id: "5",
