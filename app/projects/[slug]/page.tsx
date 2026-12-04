@@ -74,6 +74,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           lines={project.title.split(" ")}
           rest={250}
           intro={false}
+          morph={`title-${project.slug}`}
         />
         <p className="case-lede">{project.description}</p>
 
@@ -183,7 +184,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </h2>
           <div>
             <Link href={`/projects/${next.slug}`}>
-              <LivingTitle text={next.title} rest={300} />
+              <LivingTitle text={next.title} rest={300} morph={`title-${next.slug}`} />
               <ArrowRight />
             </Link>
           </div>
