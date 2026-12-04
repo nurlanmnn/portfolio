@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { ViewTransition } from "@/components/view-transition"
 
 const SWEEP_MS = 520
 const ease = (k: number) => k * k * (3 - 2 * k)
@@ -14,10 +15,13 @@ export function LivingTitle({
   text,
   rest = 600,
   className,
+  morph,
 }: {
   text: string
   rest?: number
   className?: string
+  /** Shared name for the page-to-page title morph. */
+  morph?: string
 }) {
   const ref = useRef<HTMLSpanElement>(null)
 
@@ -106,16 +110,26 @@ export function LivingTitle({
     }
   }, [text, rest])
 
+  const glyphs = (
+    <span aria-hidden="true" className="glyphs">
+      {Array.from(text).map((ch, i) => (
+        <span key={i} className="t">
+          {ch}
+        </span>
+      ))}
+    </span>
+  )
+
   return (
     <span ref={ref} className={className}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true">
-        {Array.from(text).map((ch, i) => (
-          <span key={i} className="t">
-            {ch}
-          </span>
-        ))}
-      </span>
+      {morph ? (
+        <ViewTransition name={morph} share="title-morph" default="none">
+          {glyphs}
+        </ViewTransition>
+      ) : (
+        glyphs
+      )}
     </span>
   )
 }

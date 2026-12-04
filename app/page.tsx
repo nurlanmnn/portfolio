@@ -3,6 +3,7 @@ import { CopyEmail } from "@/components/copy-email"
 import { LivingName } from "@/components/living-name"
 import { LivingTitle } from "@/components/living-title"
 import { ArrowUpRight, Plus } from "@/components/icons"
+import { ProjectPreview } from "@/components/project-preview"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { experiences, personalInfo, projects, skills } from "@/lib/data"
 
@@ -124,8 +125,16 @@ export default function Home() {
             <ul className="rows">
               {projects.map((p) => (
                 <li key={p.slug}>
-                  <Link className="row" href={`/projects/${p.slug}`}>
-                    <LivingTitle className="title" text={p.title} />
+                  <Link
+                    className="row"
+                    href={`/projects/${p.slug}`}
+                    data-preview={p.shots ? p.slug : undefined}
+                  >
+                    <LivingTitle
+                      className="title"
+                      text={p.title}
+                      morph={`title-${p.slug}`}
+                    />
                     <span className="desc">{p.shortDescription}</span>
                     <span className="meta">
                       {shortYear(p.year)}
@@ -136,6 +145,22 @@ export default function Home() {
               ))}
             </ul>
           </div>
+
+          <ProjectPreview
+            items={projects.flatMap((p) =>
+              p.shots
+                ? [
+                    {
+                      slug: p.slug,
+                      kind: p.shots.kind,
+                      src: p.shots.items[0].src,
+                      width: p.shots.items[0].width,
+                      height: p.shots.items[0].height,
+                    },
+                  ]
+                : []
+            )}
+          />
 
           <div className="group">
             <h3>Stack</h3>
