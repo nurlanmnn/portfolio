@@ -4,6 +4,8 @@ export interface Shot {
   caption: string
   width: number
   height: number
+  /** Wide layouts only: span both columns. The first shot always does. */
+  full?: boolean
 }
 
 export interface Project {
@@ -99,6 +101,40 @@ export const projects: Project[] = [
       "NVIDIA API",
     ],
     github: "https://github.com/nurlanmnn/schema-sentinel-lab",
+    shots: {
+      kind: "wide",
+      items: [
+        {
+          src: "/projects/schema-sentinel/pipeline.webp",
+          width: 3200,
+          height: 1200,
+          alt: "Five-step pipeline: detect the schema change, locate impacted code, draft a patch, validate it, then human review. A repair loop feeds validation failures back to patch drafting.",
+          caption: "The pipeline, with a bounded repair loop and a human at the end",
+        },
+        {
+          src: "/projects/schema-sentinel/testbed.webp",
+          width: 2000,
+          height: 1520,
+          alt: "One VehicleTelemetry Protobuf schema generates bindings for Python, TypeScript, and C# mock services that pass encoded messages in a round trip.",
+          caption: "The testbed: one schema, three runtimes",
+        },
+        {
+          src: "/projects/schema-sentinel/results.webp",
+          width: 2000,
+          height: 1520,
+          alt: "Bar chart of validated patches out of 8 cases: Ministral 3 8B 0, Laguna 2, Nemotron Ultra 5, Gemma 4 31B 6, Gemma with repair loop 7.",
+          caption: "Validated LLM patches out of 8 (development numbers)",
+        },
+        {
+          src: "/projects/schema-sentinel/review.webp",
+          width: 2560,
+          height: 2000,
+          full: true,
+          alt: "Review page for a passed patch: the intended behavior, the start of the diff, and a form for the reviewer's name, reason, and decision.",
+          caption: "The review page a person signs off on. Nothing merges by itself",
+        },
+      ],
+    },
     highlights: [
       "Classifies Protobuf schema changes and traces impact across Python, TypeScript, and C#",
       "20-case migration benchmark located 137/137 known impacted code sites",
@@ -196,6 +232,39 @@ export const projects: Project[] = [
       "JWT",
     ],
     github: "https://github.com/nurlanmnn/roomate",
+    shots: {
+      kind: "phone",
+      items: [
+        {
+          src: "/projects/roomate/home.webp",
+          width: 720,
+          height: 1536,
+          alt: "Home screen for Flat 4B: you are owed 86 euros, today's chore, shopping list, and upcoming events.",
+          caption: "Household home",
+        },
+        {
+          src: "/projects/roomate/money.webp",
+          width: 720,
+          height: 1536,
+          alt: "Money screen with this month's spending, balances with each roommate, and recent expenses.",
+          caption: "Balances and expenses",
+        },
+        {
+          src: "/projects/roomate/shopping.webp",
+          width: 720,
+          height: 1536,
+          alt: "Shared grocery list with quantities and weights, and three completed items.",
+          caption: "Shared shopping lists",
+        },
+        {
+          src: "/projects/roomate/calendar.webp",
+          width: 720,
+          height: 1536,
+          alt: "December calendar marking household events and the days it is your turn for a chore.",
+          caption: "Events and chore turns",
+        },
+      ],
+    },
     highlights: [
       "Shared expenses, settlements, shopping lists, events, and chores",
       "REST APIs with JWT and email OTP authentication",

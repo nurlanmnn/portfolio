@@ -127,7 +127,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             {project.shots.items.map((s, i) => {
               const phone = project.shots?.kind === "phone"
               return (
-                <figure key={s.src}>
+                <figure key={s.src} className={s.full ? "shot-full" : undefined}>
                   <Image
                     src={s.src}
                     alt={s.alt}
@@ -136,7 +136,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     sizes={
                       phone
                         ? "(max-width: 760px) 45vw, 250px"
-                        : i === 0
+                        : i === 0 || s.full
                           ? "(max-width: 1180px) 92vw, 1070px"
                           : "(max-width: 760px) 92vw, 525px"
                     }
