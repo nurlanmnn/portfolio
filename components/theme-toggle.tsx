@@ -37,8 +37,12 @@ export function ThemeToggle() {
       // Storage blocked: the choice lasts for this visit.
     }
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (document.startViewTransition && !still) document.startViewTransition(apply)
-    else apply()
+    if (!document.startViewTransition || still) return apply()
+    // Tag the switch so CSS gives it a crossfade, not the page-change animation.
+    root.classList.add("theme-switch")
+    document
+      .startViewTransition(apply)
+      .finished.finally(() => root.classList.remove("theme-switch"))
   }
 
   return (

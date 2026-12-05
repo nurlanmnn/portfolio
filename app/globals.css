@@ -643,6 +643,22 @@ details[open] .plus {
   animation: 420ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both page-in;
 }
 
+/* Theme switch: the new colors fade in over the old ones, which stay opaque,
+   so the empty canvas never shows through. */
+.theme-switch::view-transition-old(root) {
+  animation: none;
+}
+
+.theme-switch::view-transition-new(root) {
+  animation: 260ms ease-out both theme-in;
+}
+
+@keyframes theme-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes page-out {
   to {
     opacity: 0;
