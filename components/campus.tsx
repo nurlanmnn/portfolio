@@ -28,6 +28,8 @@ export function Campus() {
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(-1)
   const [paused, setPaused] = useState(false)
+  /** The building under the mouse. */
+  const [near, setNear] = useState(-1)
   // The panel keeps its content while it slides away.
   const [shown, setShown] = useState<Place | null>(null)
 
@@ -132,6 +134,7 @@ export function Campus() {
 
   const open = (i: number, from?: HTMLElement | null) => {
     if (from) opener.current = from
+    setNear(-1)
     setShown(places[i])
     setActive(i)
   }
@@ -151,12 +154,23 @@ export function Campus() {
             e.currentTarget.setPointerCapture(e.pointerId)
           }}
           onPointerMove={(e) => {
+            if (!drag.current && e.pointerType === "mouse") {
+              const box = e.currentTarget.getBoundingClientRect()
+              const i = town.current?.point({ x: e.clientX - box.left, y: e.clientY - box.top }) ?? -1
+              setNear(active < 0 ? i : -1)
+              return
+            }
             if (drag.current?.id !== e.pointerId) return
             const dx = e.clientX - drag.current.x
             drag.current.x = e.clientX
             drag.current.moved += Math.abs(dx)
             town.current?.rotate(-dx * 0.005)
           }}
+          onPointerLeave={() => {
+            town.current?.point(null)
+            setNear(-1)
+          }}
+          data-near={near >= 0 || undefined}
           onPointerCancel={(e) => {
             if (drag.current?.id === e.pointerId) drag.current = null
           }}
@@ -179,6 +193,11 @@ export function Campus() {
               aria-expanded={active === i}
               aria-controls="place"
               data-hidden={(active >= 0 && active !== i) || undefined}
+              data-near={near === i || undefined}
+              onPointerEnter={() => town.current?.point(i)}
+              onPointerLeave={() => town.current?.point(null)}
+              onFocus={() => town.current?.point(i)}
+              onBlur={() => town.current?.point(null)}
               onClick={(e) => open(i, e.currentTarget)}
             >
               {p.label}

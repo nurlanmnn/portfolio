@@ -88,8 +88,12 @@
 
 .home-bar ul {
   display: flex;
-  background: var(--bg);
   border-radius: 99px;
+}
+
+/* An open building fills the view, so the menu needs something behind it. */
+.home:has([data-open]) .home-bar ul {
+  background: var(--bg);
 }
 
 .home-bar a {
@@ -191,6 +195,10 @@
   transition: opacity 400ms ease-out;
 }
 
+.stage canvas[data-near] {
+  cursor: pointer;
+}
+
 .stage canvas:active {
   cursor: grabbing;
 }
@@ -203,8 +211,8 @@
 .town-still {
   position: absolute;
   left: 66.5%;
-  top: 50%;
-  width: min(70.37cqw, 131.03cqh);
+  top: calc(50% + 51px);
+  width: min(70.37cqw, calc((100cqh - 126px) * 1.3718));
   aspect-ratio: 38 / 30;
   translate: -50% -50%;
   background: var(--still) center / 100% 100% no-repeat;
@@ -261,6 +269,7 @@
 }
 
 .signs button:hover,
+.signs button[data-near],
 .signs button[aria-expanded="true"] {
   z-index: 1;
   background: var(--sun);
@@ -652,6 +661,7 @@
 
   .town-still {
     left: 50%;
+    top: 50%;
     width: min(100.5cqw, 135.7cqh);
   }
 

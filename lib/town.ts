@@ -24,6 +24,11 @@ export interface Town {
   /** Follow the system's reduced-motion setting: the camera cuts, not glides. */
   setStill(still: boolean): void
   setVisible(visible: boolean): void
+  /**
+   * Point the watchtower: at a spot on the canvas, at a building, or back to
+   * its own slow sweep. Returns the building under the pointer, or -1.
+   */
+  point(at: { x: number; y: number } | number | null): number
   /** Building nearest a point in canvas pixels, or -1. */
   hit(x: number, y: number): number
   dispose(): void
@@ -42,6 +47,16 @@ interface Options {
 
 const YAW = Math.PI / 4
 const YAW_RANGE: [number, number] = [0.2, 1.38]
+
+/**
+ * Wide framing. The town is 2 x TALL units high on screen and sits between the
+ * menu, with room for the tallest building's sign, and the bottom edge. DROP
+ * is half the difference between those two margins. Mirrored by .town-still.
+ */
+const TALL = 13.85
+const MARGINS = 126
+const DROP = 51
+const TOWER = { x: 0, y: 6.9, z: -8 }
 
 /** Hand the browser a turn, so building the town never holds up a tap. */
 const breathe = () => new Promise<void>((done) => setTimeout(done))
@@ -70,7 +85,7 @@ export async function createTown(o: Options): Promise<Town> {
   scene.add(sky, sun)
 
   await breathe()
-  const { moving, animate, setNight: lightTown, walker } = build(scene)
+  const { moving, animate, setNight: lightTown, walker, aimTower } = build(scene)
   const stroll = createStroll(walker, o.spots)
   await breathe()
   await mergeStatic(scene, moving)
@@ -85,6 +100,7 @@ export async function createTown(o: Options): Promise<Town> {
   let nightTo = night
   let zoom = 1
   let shift = o.isWide() ? 0.165 : 0
+  let drop = o.isWide() ? DROP : 0
   let active = -1
   let width = 0
   let height = 0
@@ -96,6 +112,11 @@ export async function createTown(o: Options): Promise<Town> {
   let visible = true
   const target = new T.Vector3(0, 2.2, 0)
   const v = new T.Vector3()
+  const near = new T.Vector3()
+  /** Where the visitor points the tower, and where it points right now. */
+  let pointed: T.Vector3 | null = null
+  const aimTo = new T.Vector3()
+  const aim = new T.Vector3(0, 0.6, 8.5)
   const dayLight = new T.Color("#fff3d6")
   const moonLight = new T.Color("#7d8cff")
 
@@ -114,9 +135,20 @@ export async function createTown(o: Options): Promise<Town> {
     v.set(spot?.x ?? 0, spot ? spot.height * 0.42 : 2.2, spot?.z ?? 0)
     const zoomTo = spot ? (wide ? 2.5 : 2.1) : 1
     const shiftTo = wide ? (spot ? -0.17 : 0.165) : 0
+    const dropTo = wide && !spot ? DROP : 0
     let left = v.distanceTo(target) + Math.abs(zoomTo - zoom) + Math.abs(shiftTo - shift)
     left += Math.abs(yawTo - yaw) + Math.abs(nightTo - night)
+    left += Math.abs(dropTo - drop) / 50
     target.lerp(v, ease(4.5))
+    drop += (dropTo - drop) * ease(4.5)
+
+    // The tower can't light its own feet, so it keeps sweeping when it's open.
+    if (spot && Math.hypot(spot.x - TOWER.x, spot.z - TOWER.z) > 1) aimTo.set(spot.x, 1.2, spot.z)
+    else if (pointed && !spot) aimTo.copy(pointed)
+    else aimTo.set(Math.sin(time * 0.32) * 8.5, 0.6, 2.5 + Math.cos(time * 0.47) * 6)
+    left += aimTo.distanceTo(aim) / 10
+    aim.lerp(aimTo, ease(5))
+    aimTower(aim)
     zoom += (zoomTo - zoom) * ease(4.5)
     shift += (shiftTo - shift) * ease(4.5)
     yaw += (yawTo - yaw) * ease(9)
@@ -125,12 +157,13 @@ export async function createTown(o: Options): Promise<Town> {
     // These numbers are mirrored by .town-still in app/home.css, so the
     // placeholder picture lines up with the first rendered frame.
     const aspect = width / height
-    const halfH = (wide ? Math.max(14.5, 27 / aspect) : Math.max(14, 18.9 / aspect)) / zoom
+    const halfH = (wide ? Math.max((TALL * height) / Math.max(200, height - MARGINS), 27 / aspect) : Math.max(14, 18.9 / aspect)) / zoom
     const halfW = halfH * aspect
     camera.left = -halfW - shift * 2 * halfW
     camera.right = halfW - shift * 2 * halfW
-    camera.top = halfH
-    camera.bottom = -halfH
+    const lower = (drop / height) * 2 * halfH
+    camera.top = halfH + lower
+    camera.bottom = -halfH + lower
     camera.position.set(target.x + Math.sin(yaw) * 30, target.y + 23, target.z + Math.cos(yaw) * 30)
     camera.lookAt(target)
     camera.updateProjectionMatrix()
@@ -155,6 +188,20 @@ export async function createTown(o: Options): Promise<Town> {
   }
   const wake = () => {
     if (!raf && visible && width) raf = requestAnimationFrame(frame)
+  }
+
+  const hit = (x: number, y: number) => {
+    let best = -1
+    let nearest = 90
+    o.spots.forEach((s, i) => {
+      v.set(s.x, 1.5, s.z).project(camera)
+      const d = Math.hypot(((v.x + 1) / 2) * width - x, ((1 - v.y) / 2) * height - y)
+      if (d < nearest) {
+        nearest = d
+        best = i
+      }
+    })
+    return best
   }
 
   const resize = new ResizeObserver(() => {
@@ -199,18 +246,22 @@ export async function createTown(o: Options): Promise<Town> {
         raf = 0
       }
     },
-    hit(x, y) {
-      let best = -1
-      let nearest = 90
-      o.spots.forEach((s, i) => {
-        v.set(s.x, 1.5, s.z).project(camera)
-        const d = Math.hypot(((v.x + 1) / 2) * width - x, ((1 - v.y) / 2) * height - y)
-        if (d < nearest) {
-          nearest = d
-          best = i
-        }
-      })
-      return best
+    hit,
+    point(at) {
+      if (at === null) pointed = null
+      else if (typeof at === "number") {
+        const s = o.spots[at]
+        pointed = new T.Vector3(s.x, 1.2, s.z)
+      } else {
+        // Where the sight line through the pointer meets the ground.
+        near.set((at.x / width) * 2 - 1, 1 - (at.y / height) * 2, -1).unproject(camera)
+        v.set(0, 0, -1).transformDirection(camera.matrixWorld)
+        near.addScaledVector(v, -near.y / v.y)
+        const edge = (n: number) => Math.max(-9.5, Math.min(9.5, n))
+        pointed = new T.Vector3(edge(near.x), 0.6, edge(near.z))
+      }
+      if (!still) wake()
+      return at !== null && typeof at !== "number" ? hit(at.x, at.y) : -1
     },
     dispose() {
       cancelAnimationFrame(raf)
@@ -224,7 +275,7 @@ export async function createTown(o: Options): Promise<Town> {
         materials.add(obj.material)
       })
       materials.forEach((m) => {
-        if (m instanceof T.MeshLambertMaterial) m.map?.dispose()
+        if (m instanceof T.MeshLambertMaterial || m instanceof T.MeshBasicMaterial) m.map?.dispose()
         m.dispose()
       })
       sun.shadow.map?.dispose()
@@ -581,17 +632,35 @@ function build(scene: T.Scene) {
     add(new T.SphereGeometry(0.85, 20, 10, 0, 7, 0, 1.1), white, 0, 0.35, -0.15, dish).rotation.x = -1.25
     ball(0.1, "#e2523b", 0, 0.75, 0.65, dish)
 
+    // Bright at the lamp, gone by the time it lands.
+    const fade = document.createElement("canvas")
+    fade.width = 1
+    fade.height = 128
+    const c = fade.getContext("2d")
+    if (c) {
+      const ramp = c.createLinearGradient(0, 0, 0, 128)
+      ramp.addColorStop(0, "rgba(255,255,255,0)")
+      ramp.addColorStop(1, "rgba(255,255,255,1)")
+      c.fillStyle = ramp
+      c.fillRect(0, 0, 1, 128)
+    }
     const light = new T.MeshBasicMaterial({
-      color: "#ffe58a",
+      color: "#fff0b3",
+      map: new T.CanvasTexture(fade),
       transparent: true,
       opacity: 0,
       side: T.DoubleSide,
       depthWrite: false,
     })
-    const beam = add(new T.CylinderGeometry(1.7, 0.15, 11, 24, 1, true), light, 0, 0, 0, g)
+    const beam = add(new T.CylinderGeometry(1, 0.08, 1, 32, 1, true), light, 0, 0, 0)
     beam.castShadow = beam.receiveShadow = false
     moving.add(beam)
-    return { dish, beam, light }
+
+    // The light it really casts on the town.
+    const lamp = new T.SpotLight("#ffe9a0", 0, 0, 0.2, 0.45, 0)
+    lamp.position.set(TOWER.x, TOWER.y, TOWER.z)
+    scene.add(lamp, lamp.target)
+    return { dish, beam, light, lamp }
   }
 
   function lennyRoasts() {
@@ -1137,11 +1206,6 @@ function build(scene: T.Scene) {
   const place = new T.Matrix4()
 
   function animate(t: number) {
-    const a = t * 0.8
-    tower.dish.rotation.y = a
-    tower.beam.position.set(Math.sin(a) * 5.6, 6.9, Math.cos(a) * 5.6)
-    tower.beam.quaternion.setFromUnitVectors(up, aim.set(Math.sin(a), -0.07, Math.cos(a)).normalize())
-
     dragon.position.y = 0.75 + Math.abs(Math.sin(t * 2.6)) * 0.14
     dragon.rotation.y = Math.sin(t * 1.3) * 0.35
 
@@ -1203,17 +1267,34 @@ function build(scene: T.Scene) {
     pins.forEach((p, i) => (p.position.y = 0.1 + Math.abs(Math.sin(t * 1.6 + i)) * 0.22))
   }
 
+  const lampAt = new T.Vector3(TOWER.x, TOWER.y, TOWER.z)
+  const aimTower = (at: T.Vector3) => {
+    const { beam, lamp, dish } = tower
+    aim.subVectors(at, lampAt)
+    const reach = aim.length()
+    const pool = 2.3
+    dish.rotation.y = Math.atan2(aim.x, aim.z)
+    beam.position.copy(lampAt).addScaledVector(aim, 0.5)
+    beam.scale.set(pool, reach, pool)
+    beam.quaternion.setFromUnitVectors(up, aim.normalize())
+    lamp.target.position.copy(at)
+    lamp.target.updateMatrixWorld()
+    lamp.angle = Math.atan(pool / reach)
+  }
+
   return {
     moving,
     animate,
     walker,
+    aimTower,
     setNight(night: number) {
       glass.emissiveIntensity = night * 0.95
       lamp.emissiveIntensity = night
       route.emissiveIntensity = night
       water.emissiveIntensity = 0.2 + night * 0.6
       signs.forEach((m) => (m.emissiveIntensity = night * 0.85))
-      tower.light.opacity = 0.34 * night
+      tower.light.opacity = 0.6 * night
+      tower.lamp.intensity = 1.1 * Math.PI * night
       tower.beam.visible = night > 0.01
     },
   }
