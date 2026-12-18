@@ -169,7 +169,7 @@ export function Campus() {
       </div>
 
       <div className="town-controls">
-        <p>Pick a building to see what’s inside.</p>
+        <p>Pick a building and I’ll meet you there.</p>
         <button type="button" onClick={() => town.current?.rotate(0.3)}>
           <TurnLeft />
           <span className="sr-only">Turn the town left</span>

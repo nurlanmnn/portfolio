@@ -6,7 +6,13 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
  * there are no models to download. Units: each plot is 8 apart, roads at ±4.
  */
 
-export type Spot = { x: number; z: number; height: number }
+export type Spot = {
+  x: number
+  z: number
+  height: number
+  /** Where a visitor stands: a point on the walking lines, x or z = ±4.5. */
+  door: [number, number]
+}
 export type LabelPoint = { x: number; y: number }
 
 export interface Town {
@@ -57,7 +63,8 @@ export function createTown(o: Options): Town {
   sun.shadow.normalBias = 0.03
   scene.add(sky, sun)
 
-  const { moving, animate, setNight: lightTown } = build(scene)
+  const { moving, animate, setNight: lightTown, walker } = build(scene)
+  const stroll = createStroll(walker, o.spots)
   mergeStatic(scene, moving)
 
   // ---------- camera and loop ----------
@@ -85,7 +92,10 @@ export function createTown(o: Options): Town {
     raf = 0
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016)
     last = now
-    if (!paused) time += dt
+    if (!paused) {
+      time += dt
+      stroll.step(dt)
+    }
     const ease = (rate: number) => (o.still ? 1 : 1 - Math.exp(-dt * rate))
     const wide = o.isWide()
     const spot = o.spots[active]
@@ -154,6 +164,7 @@ export function createTown(o: Options): Town {
     },
     focus(index) {
       active = index
+      stroll.goTo(index, paused)
       wake()
     },
     rotate(by) {
@@ -206,6 +217,120 @@ export function createTown(o: Options): Town {
   }
 }
 
+interface Walker {
+  body: T.Group
+  legs: T.Group[]
+  arm: T.Group
+}
+
+/**
+ * Nurlan, on foot. Goes to the open building, otherwise ambles from one to the
+ * next. Walks the outer edge of the roads; the van keeps to the inner lane.
+ */
+function createStroll(walker: Walker, spots: Spot[]) {
+  const L = 4.5
+  type P = [number, number]
+  const crossings: P[] = [
+    [-L, -L],
+    [L, -L],
+    [L, L],
+    [-L, L],
+  ]
+  const joined = (a: P, b: P) =>
+    (a[0] === b[0] && Math.abs(a[0]) === L) || (a[1] === b[1] && Math.abs(a[1]) === L)
+  const gap = (a: P, b: P) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+  /** Shortest way along the roads; six points at most, so try them all. */
+  const route = (from: P, to: P): P[] => {
+    let best: P[] = [to]
+    let shortest = Infinity
+    const search = (at: P, path: P[], length: number) => {
+      if (length >= shortest) return
+      if (joined(at, to)) {
+        const total = length + gap(at, to)
+        if (total < shortest) {
+          shortest = total
+          best = [...path, to]
+        }
+      }
+      for (const c of crossings)
+        if (!path.includes(c) && gap(at, c) > 0 && joined(at, c)) search(c, [...path, c], length + gap(at, c))
+    }
+    search(from, [], 0)
+    return best
+  }
+
+  const CAMERA = Math.PI / 4
+  let at: P = [...spots[0].door]
+  let path: P[] = []
+  let wait = 1.5
+  let next = 1
+  let called = false
+  let stride = 0
+  let wave = 0
+  let heading = CAMERA
+
+  const pose = () => {
+    const { body, legs, arm } = walker
+    const moving = path.length > 0
+    body.position.set(at[0], 0.05 + (moving ? Math.abs(Math.sin(stride)) * 0.05 : 0), at[1])
+    body.rotation.y = heading
+    legs[0].rotation.x = moving ? Math.sin(stride) * 0.7 : 0
+    legs[1].rotation.x = -legs[0].rotation.x
+    arm.rotation.z = !moving && called ? 2.6 + Math.sin(wave * 9) * 0.35 : 0.15
+  }
+  pose()
+
+  return {
+    goTo(index: number, jump: boolean) {
+      called = index >= 0
+      if (!called) {
+        wait = 1.5
+        pose()
+        return
+      }
+      const door = spots[index].door
+      next = (index + 1) % spots.length
+      if (jump) {
+        at = [...door]
+        path = []
+        heading = CAMERA
+      } else path = gap(at, door) < 0.01 ? [] : route(at, door)
+      wave = 0
+      pose()
+    },
+    step(dt: number) {
+      wave += dt
+      let turnTo = CAMERA
+      if (path.length) {
+        const speed = called ? 5 : 1.4
+        let left = speed * dt
+        stride += dt * (called ? 16 : 9)
+        turnTo = Math.atan2(path[0][0] - at[0], path[0][1] - at[1])
+        while (path.length && left > 0) {
+          const d = gap(at, path[0])
+          if (d <= left) {
+            // Copy the exact corner, so the next leg still lines up with a road.
+            at = [...path[0]]
+            path.shift()
+            left -= d
+          } else {
+            at = [at[0] + ((path[0][0] - at[0]) / d) * left, at[1] + ((path[0][1] - at[1]) / d) * left]
+            left = 0
+          }
+        }
+        if (!path.length) wait = 3
+      } else if (!called && (wait -= dt) <= 0) {
+        path = route(at, spots[next].door)
+        next = (next + 1) % spots.length
+      }
+      const turn = Math.atan2(Math.sin(turnTo - heading), Math.cos(turnTo - heading))
+      heading += turn * Math.min(1, dt * 12)
+      pose()
+    },
+  }
+}
+
 /** Fold everything that never moves into one mesh per material. */
 function mergeStatic(scene: T.Scene, moving: Set<T.Object3D>) {
   scene.updateMatrixWorld(true)
@@ -250,6 +375,7 @@ function build(scene: T.Scene) {
   /** The trip drawn on FlashPlanner's map: ink by day, lit by night. */
   const route = new T.MeshLambertMaterial({ color: "#1b2f6b", emissive: "#ffc94d", emissiveIntensity: 0 })
   const signs: T.MeshLambertMaterial[] = []
+  const water = new T.MeshLambertMaterial({ color: "#e8f8ff", emissive: "#9fdcff", emissiveIntensity: 0.2 })
 
   /** A material painted with a 2D canvas, for signs and the map. */
   const picture = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
@@ -308,8 +434,10 @@ function build(scene: T.Scene) {
   const { van, pins, plane, traveller, stops } = flashPlanner()
   brownAndBrown()
   handshake()
-  mathLab()
+  const flag = mathLab()
+  const drops = reflectingPond()
   greenery()
+  const walker = nurlan()
 
   function slab(size: number, r: number, h: number, color: string, y: number) {
     const a = size / 2
@@ -582,10 +710,10 @@ function build(scene: T.Scene) {
     box(0.18, 0.24, 0.12, "#ffcf3f", 0, 0.08, -0.15, traveller)
 
     const pins = [
-      [-4, -5.5],
-      [4, -5],
-      [4.2, 5.4],
-      [-5.4, 4],
+      [-3.5, -5.6],
+      [3.5, -5.6],
+      [3.5, 5.8],
+      [-5.6, 3.5],
     ].map(([x, z]) => {
       const p = actor()
       p.position.set(x, 0, z)
@@ -678,35 +806,114 @@ function build(scene: T.Scene) {
     }
   }
 
+  /** Black and gold, with a flag and a problem on the board outside. */
   function mathLab() {
     const g = plot(8, -8)
+    const gold = "#ffc904"
+    const black = "#16161a"
     box(5.6, 0.15, 5.6, "#ece4cf", 0, 0, 0, g)
     box(5, 0.4, 3.8, "#f7efdc", 0, 0.15, -0.4, g)
-    box(4.2, 2.8, 2.6, "#e3b94b", 0, 0.55, -0.8, g)
+    box(4.2, 2.8, 2.6, gold, 0, 0.55, -0.8, g)
     for (let i = 0; i < 5; i++) cyl(0.15, 0.17, 2.8, "#ffffff", -1.9 + i * 0.95, 0.55, 1, g)
-    box(4.8, 0.3, 4, "#ffffff", 0, 3.35, -0.2, g)
-    const roof = add(new T.CylinderGeometry(2.5, 2.5, 3.9, 3), "#1c2536", 0, 4.2, -0.2, g)
+    box(4.8, 0.3, 4, gold, 0, 3.35, -0.2, g)
+    const roof = add(new T.CylinderGeometry(2.5, 2.5, 3.9, 3), black, 0, 4.2, -0.2, g)
     roof.rotation.set(Math.PI / 2, Math.PI, 0)
     roof.scale.set(0.98, 1, 0.42)
     for (let i = 0; i < 4; i++) box(0.5, 1.3, 0.06, glass, -1.42 + i * 0.95, 1.1, 0.53, g)
     for (let i = 0; i < 2; i++) box(0.06, 1.3, 0.6, glass, 2.12, 1.1, -1.4 + i * 1.1, g)
     box(3.4, 0.2, 0.5, "#ffffff", 0, 0.15, 1.75, g)
+
+    const chalk = sign(768, 448, (c) => {
+      c.fillStyle = "#20463a"
+      c.fillRect(0, 0, 768, 448)
+      c.fillStyle = "#ffffff"
+      c.textAlign = "center"
+      c.textBaseline = "middle"
+      c.font = "italic 118px Georgia, 'Times New Roman', serif"
+      c.fillText("∫ 2x dx", 384, 140, 700)
+      c.fillText("= x² + C", 384, 310, 700)
+    })
+    const board = new T.Group()
+    board.position.set(-1.55, 0.15, 2.3)
+    board.rotation.y = 0.35
+    g.add(board)
+    box(1.94, 1.2, 0.08, "#8a5b3b", 0, 0.4, 0, board)
+    add(new T.PlaneGeometry(1.78, 1.04), chalk, 0, 1, 0.05, board)
+    for (const x of [-0.8, 0.8]) box(0.08, 1.5, 0.08, "#8a5b3b", x, 0, -0.06, board)
+
+    const cloth = sign(512, 320, (c) => {
+      c.fillStyle = black
+      c.fillRect(0, 0, 512, 320)
+      c.fillStyle = gold
+      c.fillRect(0, 0, 512, 26)
+      c.fillRect(0, 294, 512, 26)
+      c.textAlign = "center"
+      c.textBaseline = "middle"
+      c.font = "900 190px Arial, Helvetica, sans-serif"
+      c.fillText("UCF", 256, 168, 440)
+    })
+    cloth.side = T.DoubleSide
+    cyl(0.06, 0.07, 5.6, "#ffffff", 2.45, 0.15, 1.5, g)
+    ball(0.12, gold, 2.45, 5.8, 1.5, g)
+    const flag = actor(g)
+    flag.position.set(2.45, 5.1, 1.5)
+    add(new T.PlaneGeometry(1.9, 1.15).translate(0.98, 0, 0), cloth, 0, 0, 0, flag)
+    return flag
+  }
+
+  /** UCF's round pond: stepped stone rings with a fountain in the middle. */
+  function reflectingPond() {
+    const g = plot(8, 8)
+    cyl(3, 3, 0.14, "#d9cfbb", 0, 0, 0, g, 56)
+    cyl(2.75, 2.75, 0.28, "#ece4d2", 0, 0, 0, g, 56)
+    cyl(2.5, 2.5, 0.42, "#d9cfbb", 0, 0, 0, g, 56)
+    cyl(2.25, 2.25, 0.44, "#49b5dc", 0, 0, 0, g, 56)
+    cyl(1.25, 1.25, 0.45, "#7fd3ee", 0, 0, 0, g, 48)
+    cyl(0.34, 0.42, 0.62, "#ece4d2", 0, 0, 0, g)
+    const drops = new T.InstancedMesh(new T.SphereGeometry(0.07, 8, 6), water, 72)
+    drops.castShadow = false
+    // Drops never leave the pond, so skip the per-frame bounds check.
+    drops.frustumCulled = false
+    g.add(drops)
+    moving.add(drops)
+    return drops
+  }
+
+  function nurlan(): Walker {
+    const body = actor()
+    body.scale.setScalar(1.35)
+    const black = "#16161a"
+    const gold = "#ffc904"
+    const tone = "#e3b088"
+    const legs = [-0.09, 0.09].map((x) => {
+      const leg = new T.Group()
+      leg.position.set(x, 0.34, 0)
+      body.add(leg)
+      box(0.12, 0.34, 0.14, "#3c5a8c", 0, -0.34, 0, leg)
+      box(0.13, 0.07, 0.2, "#ffffff", 0, -0.34, 0.03, leg)
+      return leg
+    })
+    box(0.36, 0.36, 0.22, black, 0, 0.34, 0, body)
+    box(0.365, 0.09, 0.225, gold, 0, 0.47, 0, body)
+    box(0.28, 0.32, 0.14, gold, 0, 0.36, -0.17, body)
+    ball(0.17, tone, 0, 0.87, 0, body)
+    const hair = add(new T.SphereGeometry(0.185, 16, 10, 0, Math.PI * 2, 0, 1.45), "#2a1c16", 0, 0.89, -0.02, body)
+    hair.rotation.x = -0.3
+    for (const x of [-0.06, 0.06]) ball(0.022, black, x, 0.87, 0.16, body)
+    box(0.09, 0.32, 0.11, black, -0.23, 0.37, 0, body)
+    const arm = new T.Group()
+    arm.position.set(0.22, 0.67, 0)
+    body.add(arm)
+    box(0.09, 0.24, 0.11, black, 0, -0.24, 0, arm)
+    ball(0.055, tone, 0, -0.28, 0, arm)
+    return { body, legs, arm }
   }
 
   function greenery() {
-    const pond = plot(8, 8)
-    cyl(2.4, 2.4, 0.06, "#f2dfae", 0, 0, 0, pond, 40)
-    cyl(2.05, 2.05, 0.08, "#49b5dc", 0, 0, 0, pond, 40)
-    ball(0.16, "#ffffff", 0.4, 0.2, 0.3, pond)
-    ball(0.1, "#ffffff", 0.55, 0.4, 0.38, pond)
-
     for (const [x, z, h] of [
-      [5.4, 8.3, 2.6],
-      [11.3, 8.4, 2.3],
-      [10.9, 10.6, 2.5],
-      [5.8, 10.4, 3.2],
+      [5.2, 11.2, 2.8],
       [-11.4, 4.9, 2.4],
-      [2.7, 11.2, 2.8],
+      [2.7, 11.2, 2.3],
     ]) {
       const palm = plot(x, z)
       cyl(0.1, 0.17, h, "#a9764a", 0, 0, 0, palm, 8).rotation.z = 0.07
@@ -755,6 +962,7 @@ function build(scene: T.Scene) {
   ]
   const up = new T.Vector3(0, 1, 0)
   const aim = new T.Vector3()
+  const place = new T.Matrix4()
 
   function animate(t: number) {
     const a = t * 0.8
@@ -786,6 +994,23 @@ function build(scene: T.Scene) {
     van.position.set(ax + (bx - ax) * (lap - leg) - dz * lane, 0.05, az + (bz - az) * (lap - leg) + dx * lane)
     van.rotation.y = -Math.atan2(dz, dx)
 
+    // One tall jet in the middle and a ring of low ones arcing inward.
+    for (let i = 0; i < drops.count; i++) {
+      const age = (t * 0.9 + i * 0.618) % 1
+      const rise = 4 * age * (1 - age)
+      const angle = i * 2.4
+      if (i < 24) place.makeTranslation(Math.cos(angle) * age * 0.42, 0.6 + rise * 1.7, Math.sin(angle) * age * 0.42)
+      else {
+        const jet = ((i % 8) / 8) * Math.PI * 2
+        const r = 1.85 - age * 1.1
+        place.makeTranslation(Math.cos(jet) * r, 0.45 + rise * 0.6, Math.sin(jet) * r)
+      }
+      drops.setMatrixAt(i, place)
+    }
+    drops.instanceMatrix.needsUpdate = true
+
+    flag.rotation.y = Math.PI / 4 + Math.sin(t * 2) * 0.16
+
     const around = t * 0.7
     plane.position.set(Math.sin(around) * 1.9, 3.7 + Math.sin(t * 1.1) * 0.12, Math.cos(around) * 1.9)
     plane.rotation.set(0, around + Math.PI / 2, 0)
@@ -807,10 +1032,12 @@ function build(scene: T.Scene) {
   return {
     moving,
     animate,
+    walker,
     setNight(night: number) {
       glass.emissiveIntensity = night * 0.95
       lamp.emissiveIntensity = night
       route.emissiveIntensity = night
+      water.emissiveIntensity = 0.2 + night * 0.6
       signs.forEach((m) => (m.emissiveIntensity = night * 0.85))
       tower.light.opacity = 0.34 * night
       tower.beam.visible = night > 0.01
