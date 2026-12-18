@@ -1,15 +1,10 @@
 import type { Metadata, Viewport } from "next"
-import { Roboto_Flex } from "next/font/google"
+import { Gabarito } from "next/font/google"
 import "./globals.css"
 import { personalInfo } from "@/lib/data"
 import { siteUrl } from "@/lib/site"
 
-const robotoFlex = Roboto_Flex({
-  subsets: ["latin"],
-  axes: ["wdth", "slnt", "opsz", "GRAD"],
-  variable: "--font-flex",
-  display: "swap",
-})
+const gabarito = Gabarito({ subsets: ["latin"], variable: "--font-town", display: "swap" })
 
 const description = `${personalInfo.headline}. ${personalInfo.bio}`
 
@@ -37,8 +32,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0e0f" },
+    { media: "(prefers-color-scheme: light)", color: "#8fcfe6" },
+    { media: "(prefers-color-scheme: dark)", color: "#221b57" },
   ],
 }
 
@@ -51,7 +46,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={robotoFlex.variable} suppressHydrationWarning>
+    <html lang="en" className={gabarito.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: restoreTheme }} />
       </head>

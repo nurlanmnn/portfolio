@@ -21,4 +21,4 @@ STORY: The visitor sees the name and the town together, opens a building or two,
 
 RULES: The intro text never waits for the 3D. A still picture stands in until the scene is ready and stays if WebGL is missing or Data Saver is on. Reduced motion starts paused. Turning the town never requires dragging.
 
-NEXT: Project pages (/projects/[slug]) still use the earlier quiet style. Planned: one full-colour poster per project, each with a working toy, using the same colour pairs.
+PROJECT PAGES: /projects/[slug] carry the same colour pairs and text font; see app-projects-slug-page-tsx.md.

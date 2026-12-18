@@ -1,5 +1,5 @@
 /* The homepage: a little campus. Day and night follow the theme toggle.
-   Everything is scoped under .home so project pages keep their own look. */
+   Everything is scoped under .home so the project pages keep their own colours. */
 
 :root:has(.home) {
   --bg: #8fcfe6;
@@ -50,8 +50,6 @@
 .home {
   --gutter: clamp(16px, 3vw, 40px);
   color: var(--town-ink);
-  font: 500 1.0625rem/1.5 var(--font-town), system-ui, sans-serif;
-  font-variation-settings: normal;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -107,32 +105,6 @@
   text-decoration: underline;
 }
 
-.home .theme-toggle {
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  border-radius: 50%;
-  background: #10223a;
-  color: #ffffff;
-}
-
-.home .theme-toggle svg {
-  width: 20px;
-  height: 20px;
-}
-
-:root[data-theme="dark"] .home .theme-toggle {
-  background: var(--sun);
-  color: #10223a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .home .theme-toggle {
-    background: var(--sun);
-    color: #10223a;
-  }
-}
-
 /* ---------- shared bits ---------- */
 
 .home .actions {
@@ -161,28 +133,6 @@
 
 .home .actions .button:hover {
   background: var(--sun);
-  color: #10223a;
-}
-
-/* Each project's colours, shared by its card and its building's panel. */
-.home .on-schema-sentinel {
-  background: #1d6b57;
-  color: #ffffff;
-}
-.home .on-pickup-ucf {
-  background: #b4472e;
-  color: #ffffff;
-}
-.home .on-roomate {
-  background: #1c3faa;
-  color: #ffffff;
-}
-.home .on-lenny-roasts {
-  background: #c9ec9b;
-  color: #10223a;
-}
-.home .on-flashplanner {
-  background: #b9ccff;
   color: #10223a;
 }
 

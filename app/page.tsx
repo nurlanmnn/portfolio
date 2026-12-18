@@ -1,5 +1,3 @@
-import type { Viewport } from "next"
-import { Gabarito } from "next/font/google"
 import Image from "next/image"
 import Link from "next/link"
 import "./home.css"
@@ -9,19 +7,10 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import { ViewTransition } from "@/components/view-transition"
 import { experiences, personalInfo, projects, skills } from "@/lib/data"
 
-const gabarito = Gabarito({ subsets: ["latin"], variable: "--font-town", display: "swap" })
-
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#8fcfe6" },
-    { media: "(prefers-color-scheme: dark)", color: "#221b57" },
-  ],
-}
-
 export default function Home() {
   const [first, ...rest] = personalInfo.name.split(" ")
   return (
-    <div className={`home ${gabarito.variable}`}>
+    <div className="home">
       <header className="home-bar">
         <nav aria-label="Primary">
           <ul>
