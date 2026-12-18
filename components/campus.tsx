@@ -19,6 +19,7 @@ const isNight = () => {
  * the page, so nothing here is required reading.
  */
 export function Campus() {
+  const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const labels = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -38,19 +39,26 @@ export function Campus() {
     if (connection?.saveData) return
 
     let gone = false
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
     const wide = window.matchMedia("(min-width: 960px)")
     const dark = window.matchMedia("(prefers-color-scheme: dark)")
     const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>("button"))
-    if (still) setPaused(true)
+    if (calm.matches) setPaused(true)
 
     const syncNight = () => town.current?.setNight(isNight())
+    const syncCalm = () => {
+      town.current?.setStill(calm.matches)
+      town.current?.setPaused(calm.matches)
+      setPaused(calm.matches)
+    }
     const theme = new MutationObserver(syncNight)
     const inView = new IntersectionObserver(([entry]) =>
       town.current?.setVisible(entry.isIntersecting)
     )
     const onLost = (e: Event) => {
       e.preventDefault()
+      // The signs and panel are about to go; keep the visitor's place.
+      if (root.current?.contains(document.activeElement)) root.current.focus({ preventScroll: true })
       town.current?.dispose()
       town.current = null
       setActive(-1)
@@ -61,14 +69,20 @@ export function Campus() {
       try {
         const { createTown } = await import("@/lib/town")
         if (gone) return
-        town.current = createTown({
+        const made = await createTown({
           canvas: el,
           spots: places,
           night: isNight(),
-          still,
+          still: calm.matches,
           isWide: () => wide.matches,
           onLabels: (points, width) => placeLabels(buttons, points, width),
         })
+        if (gone) return made.dispose()
+        town.current = made
+        // Either setting may have changed while the town was being built.
+        syncNight()
+        syncCalm()
+        calm.addEventListener("change", syncCalm)
         el.addEventListener("webglcontextlost", onLost)
         theme.observe(document.documentElement, { attributeFilter: ["data-theme"] })
         dark.addEventListener("change", syncNight)
@@ -87,6 +101,7 @@ export function Campus() {
       theme.disconnect()
       inView.disconnect()
       dark.removeEventListener("change", syncNight)
+      calm.removeEventListener("change", syncCalm)
       el.removeEventListener("webglcontextlost", onLost)
       town.current?.dispose()
       town.current = null
@@ -121,29 +136,33 @@ export function Campus() {
     setActive(i)
   }
 
-  const drag = useRef<{ x: number; moved: number } | null>(null)
+  const drag = useRef<{ id: number; x: number; moved: number } | null>(null)
 
   return (
-    <div className="campus" data-ready={ready || undefined} data-open={active >= 0 || undefined}>
+    <div className="campus" ref={root} tabIndex={-1} data-ready={ready || undefined} data-open={active >= 0 || undefined}>
       <div className="stage">
         <div className="town-still" aria-hidden="true" />
         <canvas
           ref={canvas}
           aria-hidden="true"
           onPointerDown={(e) => {
-            drag.current = { x: e.clientX, moved: 0 }
+            if (drag.current) return
+            drag.current = { id: e.pointerId, x: e.clientX, moved: 0 }
             e.currentTarget.setPointerCapture(e.pointerId)
           }}
           onPointerMove={(e) => {
-            if (!drag.current) return
+            if (drag.current?.id !== e.pointerId) return
             const dx = e.clientX - drag.current.x
             drag.current.x = e.clientX
             drag.current.moved += Math.abs(dx)
             town.current?.rotate(-dx * 0.005)
           }}
-          onPointerCancel={() => (drag.current = null)}
+          onPointerCancel={(e) => {
+            if (drag.current?.id === e.pointerId) drag.current = null
+          }}
           onPointerUp={(e) => {
-            const tapped = drag.current && drag.current.moved < 6
+            if (drag.current?.id !== e.pointerId) return
+            const tapped = drag.current.moved < 6
             drag.current = null
             if (!tapped || !town.current) return
             const box = e.currentTarget.getBoundingClientRect()

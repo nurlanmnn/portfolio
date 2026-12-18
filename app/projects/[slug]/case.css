@@ -668,6 +668,7 @@
   padding: clamp(48px, 9vh, 104px) max(var(--pad), (100vw - 1200px) / 2);
   background: var(--story);
   color: var(--story-ink);
+  --focus: var(--story-ink);
 }
 
 .story h2 {
@@ -863,5 +864,28 @@
 
   .map .drawn {
     animation: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .case-bar {
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+
+  .case-bar a {
+    gap: 5px;
+  }
+
+  .case-bar li a {
+    padding: 0 5px;
+  }
+
+  .household .phone {
+    display: none;
+  }
+
+  .receipt {
+    margin-left: 0;
   }
 }

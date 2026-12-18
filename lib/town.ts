@@ -21,6 +21,8 @@ export interface Town {
   focus(index: number): void
   rotate(by: number): void
   setPaused(paused: boolean): void
+  /** Follow the system's reduced-motion setting: the camera cuts, not glides. */
+  setStill(still: boolean): void
   setVisible(visible: boolean): void
   /** Building nearest a point in canvas pixels, or -1. */
   hit(x: number, y: number): number
@@ -41,13 +43,17 @@ interface Options {
 const YAW = Math.PI / 4
 const YAW_RANGE: [number, number] = [0.2, 1.38]
 
-export function createTown(o: Options): Town {
+/** Hand the browser a turn, so building the town never holds up a tap. */
+const breathe = () => new Promise<void>((done) => setTimeout(done))
+
+export async function createTown(o: Options): Promise<Town> {
   // The palette is tuned as plain sRGB values with simple light multipliers.
   T.ColorManagement.enabled = false
   const small = Math.min(window.innerWidth, window.innerHeight) < 600
   const renderer = new T.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true })
   renderer.outputColorSpace = T.LinearSRGBColorSpace
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
 
@@ -63,9 +69,13 @@ export function createTown(o: Options): Town {
   sun.shadow.normalBias = 0.03
   scene.add(sky, sun)
 
+  await breathe()
   const { moving, animate, setNight: lightTown, walker } = build(scene)
   const stroll = createStroll(walker, o.spots)
-  mergeStatic(scene, moving)
+  await breathe()
+  await mergeStatic(scene, moving)
+  // Shaders compile off the main thread where the browser can.
+  await renderer.compileAsync(scene, camera)
 
   // ---------- camera and loop ----------
 
@@ -81,6 +91,7 @@ export function createTown(o: Options): Town {
   let time = 0
   let last = 0
   let raf = 0
+  let still = o.still
   let paused = o.still
   let visible = true
   const target = new T.Vector3(0, 2.2, 0)
@@ -96,7 +107,7 @@ export function createTown(o: Options): Town {
       time += dt
       stroll.step(dt)
     }
-    const ease = (rate: number) => (o.still ? 1 : 1 - Math.exp(-dt * rate))
+    const ease = (rate: number) => (still ? 1 : 1 - Math.exp(-dt * rate))
     const wide = o.isWide()
     const spot = o.spots[active]
 
@@ -140,7 +151,7 @@ export function createTown(o: Options): Town {
       width,
       height
     )
-    if (!paused || (!o.still && left > 0.002)) wake()
+    if (!paused || (!still && left > 0.002)) wake()
   }
   const wake = () => {
     if (!raf && visible && width) raf = requestAnimationFrame(frame)
@@ -175,6 +186,10 @@ export function createTown(o: Options): Town {
       paused = on
       wake()
     },
+    setStill(on) {
+      still = on
+      wake()
+    },
     setVisible(on) {
       visible = on
       last = 0
@@ -205,6 +220,7 @@ export function createTown(o: Options): Town {
       scene.traverse((obj) => {
         if (!(obj instanceof T.Mesh)) return
         obj.geometry.dispose()
+        if (obj instanceof T.InstancedMesh) obj.dispose()
         materials.add(obj.material)
       })
       materials.forEach((m) => {
@@ -332,7 +348,7 @@ function createStroll(walker: Walker, spots: Spot[]) {
 }
 
 /** Fold everything that never moves into one mesh per material. */
-function mergeStatic(scene: T.Scene, moving: Set<T.Object3D>) {
+async function mergeStatic(scene: T.Scene, moving: Set<T.Object3D>) {
   scene.updateMatrixWorld(true)
   const byMaterial = new Map<T.Material, T.Mesh[]>()
   const visit = (obj: T.Object3D) => {
@@ -343,14 +359,19 @@ function mergeStatic(scene: T.Scene, moving: Set<T.Object3D>) {
     obj.children.forEach(visit)
   }
   visit(scene)
-  byMaterial.forEach((meshes, material) => {
+  let since = performance.now()
+  for (const [material, meshes] of byMaterial) {
+    if (performance.now() - since > 8) {
+      await breathe()
+      since = performance.now()
+    }
     const parts = meshes.map((m) => {
       const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()
       return g.applyMatrix4(m.matrixWorld)
     })
     const merged = mergeGeometries(parts)
     parts.forEach((g) => g.dispose())
-    if (!merged) return
+    if (!merged) continue
     meshes.forEach((m) => {
       m.removeFromParent()
       m.geometry.dispose()
@@ -358,7 +379,7 @@ function mergeStatic(scene: T.Scene, moving: Set<T.Object3D>) {
     const mesh = new T.Mesh(merged, material)
     mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
-  })
+  }
 }
 
 function build(scene: T.Scene) {

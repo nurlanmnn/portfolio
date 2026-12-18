@@ -714,3 +714,14 @@
     transition: none !important;
   }
 }
+
+@media (max-width: 359px) {
+  .home-bar {
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+
+  .home-bar a {
+    padding: 0 5px;
+  }
+}

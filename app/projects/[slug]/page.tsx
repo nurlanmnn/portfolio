@@ -205,7 +205,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               </section>
             )}
             {shots.length > 0 && (
-              <section className={`shots shots-${kind}`} aria-label="Screenshots">
+              <section
+                className={`shots shots-${kind}`}
+                aria-label="Screenshots"
+                // Phone screens scroll sideways on small displays; let the keyboard in.
+                tabIndex={kind === "phone" ? 0 : undefined}
+              >
                 {shots.map((s, i) => (
                   <figure key={s.src} className={s.full ? "full" : undefined}>
                     <Image
