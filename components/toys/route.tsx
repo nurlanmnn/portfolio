@@ -1,49 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-
-const W = 560
-const H = 320
-type Stop = { x: number; y: number }
-
-const start: Stop[] = [
-  { x: 72, y: 70 },
-  { x: 440, y: 232 },
-  { x: 170, y: 250 },
-  { x: 478, y: 62 },
-  { x: 270, y: 112 },
-  { x: 352, y: 276 },
-  { x: 112, y: 160 },
-]
-const listed = start.map((_, i) => i)
-
-const length = (stops: Stop[], order: number[]) =>
-  order
-    .slice(1)
-    .reduce((sum, id, i) => sum + Math.hypot(stops[id].x - stops[order[i]].x, stops[id].y - stops[order[i]].y), 0)
-
-/** Seven stops, so trying every order (from the first stop) is quick and exact. */
-function shortest(stops: Stop[]) {
-  let best = listed
-  let least = length(stops, listed)
-  const visit = (path: number[], left: number[], sofar: number) => {
-    if (sofar >= least) return
-    if (!left.length) {
-      best = path
-      least = sofar
-      return
-    }
-    const from = stops[path[path.length - 1]]
-    for (const id of left)
-      visit(
-        [...path, id],
-        left.filter((l) => l !== id),
-        sofar + Math.hypot(stops[id].x - from.x, stops[id].y - from.y)
-      )
-  }
-  visit([0], listed.slice(1), 0)
-  return best
-}
+import { MAP_H as H, MAP_W as W, firstStops as start, length, listed, park, river, shortest, streets } from "@/lib/figures"
 
 /** Drag the stops about, then put them in a sensible order. */
 export function Route() {
@@ -68,11 +26,11 @@ export function Route() {
     <div className="toy">
       <div className="map" ref={map}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          <path className="park" d="M30 190H150L170 300H30ZM390 110L520 90V180L410 200Z" />
-          <path className="river" d="M330 -30Q210 90 320 170T300 350" />
+          <path className="park" d={park} />
+          <path className="river" d={river} />
           <path
             className="streets"
-            d="M0 60L560 20M0 130L560 90M0 205L560 165M0 280L560 240M90 0L130 320M210 0L250 320M400 0L440 320M510 0L550 320"
+            d={streets}
           />
           <path
             key={planned ? order.join() : "listed"}

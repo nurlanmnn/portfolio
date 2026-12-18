@@ -503,78 +503,6 @@
   background: var(--work);
 }
 
-.plots {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.plots li {
-  grid-column: span 2;
-}
-
-.plots li:nth-child(-n + 2) {
-  grid-column: span 3;
-}
-
-.plots a {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 18px;
-  text-decoration: none;
-}
-
-.plots a:focus-visible {
-  border-radius: 18px;
-}
-
-.plots .about {
-  display: grid;
-  gap: 8px;
-  padding: 24px 24px 18px;
-}
-
-.plots .name {
-  justify-self: start;
-  font-size: 1.875rem;
-}
-
-.plots a:hover .name {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-}
-
-.plots .peek {
-  display: block;
-  height: 240px;
-  padding: 0 24px;
-  overflow: hidden;
-}
-
-.plots img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 10px 10px 0 0;
-  object-fit: cover;
-  object-position: left top;
-  transition: translate 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.plots img.phone {
-  width: min(58%, 250px);
-  height: auto;
-  margin: 0 auto;
-  border-radius: 24px 24px 0 0;
-}
-
-.plots a:hover img.phone {
-  translate: 0 -10px;
-}
-
 .stack-title {
   margin: clamp(48px, 6vw, 80px) 0 24px;
   font-size: 1.625rem;
@@ -705,11 +633,6 @@
 
   .jobs article {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .plots li,
-  .plots li:nth-child(-n + 2) {
-    grid-column: 1 / -1;
   }
 
   .stack {

@@ -6,12 +6,12 @@ import { notFound } from "next/navigation"
 import "./case.css"
 import { ArrowLeft, ArrowRight } from "@/components/icons"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { Title } from "@/components/title"
 import { CodeSites } from "@/components/toys/code-sites"
 import { Court } from "@/components/toys/court"
 import { Receipt } from "@/components/toys/receipt"
 import { Route } from "@/components/toys/route"
 import { Theatre } from "@/components/toys/theatre"
-import { ViewTransition } from "@/components/view-transition"
 import { personalInfo, projects } from "@/lib/data"
 import type { Project, Shot } from "@/lib/data"
 import { projectContext } from "@/lib/places"
@@ -82,22 +82,6 @@ export async function generateMetadata({
       description: project.shortDescription,
     },
   }
-}
-
-/** Words on their own lines, so narrow screens can stack a two-word title. */
-function Title({ project, as: Tag }: { project: Project; as: "h1" | "span" }) {
-  return (
-    <ViewTransition name={`title-${project.slug}`} share="title-morph" default="none">
-      <Tag className={`title title-${project.slug}`}>
-        {project.title.split(" ").map((word, i) => (
-          <span key={word}>
-            {i > 0 && " "}
-            {word}
-          </span>
-        ))}
-      </Tag>
-    </ViewTransition>
-  )
 }
 
 function Phone({ shot }: { shot?: Shot }) {

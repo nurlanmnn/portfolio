@@ -1,11 +1,9 @@
-import Image from "next/image"
-import Link from "next/link"
 import "./home.css"
 import { Campus } from "@/components/campus"
 import { CopyEmail } from "@/components/copy-email"
+import { Plots } from "@/components/plots"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { ViewTransition } from "@/components/view-transition"
-import { experiences, personalInfo, projects, skills } from "@/lib/data"
+import { experiences, personalInfo, skills } from "@/lib/data"
 
 export default function Home() {
   const [first, ...rest] = personalInfo.name.split(" ")
@@ -74,39 +72,7 @@ export default function Home() {
         <section className="band work" id="work" aria-labelledby="work-title">
           <div className="inner">
             <h2 id="work-title">What I’ve built</h2>
-            <ul className="plots">
-              {projects.map((p) => {
-                const shot = p.shots?.items[0]
-                return (
-                  <li key={p.slug}>
-                    <Link className={`on-${p.slug}`} href={`/projects/${p.slug}`}>
-                      <span className="about">
-                        <ViewTransition name={`title-${p.slug}`} share="title-morph" default="none">
-                          <span className="name">{p.title}</span>
-                        </ViewTransition>
-                        <span>{p.shortDescription}</span>
-                      </span>
-                      {shot && (
-                        <span className="peek">
-                          <Image
-                            className={p.shots?.kind}
-                            src={shot.src}
-                            alt=""
-                            width={shot.width}
-                            height={shot.height}
-                            sizes={
-                              p.shots?.kind === "phone"
-                                ? "260px"
-                                : "(max-width: 760px) 90vw, 600px"
-                            }
-                          />
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
+            <Plots />
             <h3 className="stack-title">What I use</h3>
             <dl className="stack">
               {skills.map((s) => (

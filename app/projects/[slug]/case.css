@@ -142,49 +142,9 @@
 
 /* ---------- title ---------- */
 
-/* Set edge to edge. --line is the title's width in ems on one line, and --word
-   that of its longest word, both measured in the browser, so the size is right
-   from the first paint. */
-.title {
-  display: block;
-  font-family: var(--font-poster), var(--font-town), sans-serif;
+/* Set edge to edge; the lettering itself is in components/title.css. */
+.case .title {
   font-size: min(calc((100vw - 2 * var(--pad)) / var(--line)), 31svh);
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-  white-space: nowrap;
-}
-
-.title-schema-sentinel {
-  --line: 7.28;
-  --word: 3.6;
-  font-stretch: 88%;
-  font-weight: 700;
-}
-.title-pickup-ucf {
-  --line: 3.95;
-  --word: 2.56;
-  letter-spacing: 0;
-  font-stretch: 62%;
-  font-weight: 900;
-}
-.title-roomate {
-  --line: 6.92;
-  --word: 6.92;
-  font-stretch: 150%;
-  font-weight: 400;
-}
-.title-lenny-roasts {
-  --line: 8.04;
-  --word: 4.32;
-  font-stretch: 120%;
-  font-weight: 560;
-}
-.title-flashplanner {
-  --line: 5.03;
-  --word: 5.03;
-  letter-spacing: -0.015em;
-  font-stretch: 70%;
-  font-weight: 800;
 }
 
 .poster h1 {
@@ -794,11 +754,11 @@
 }
 
 @media (max-width: 640px) {
-  .title {
+  .case .title {
     font-size: calc((100vw - 2 * var(--pad)) / var(--word));
   }
 
-  .title > span {
+  .case .title > span {
     display: block;
   }
 

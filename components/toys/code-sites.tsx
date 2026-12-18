@@ -1,54 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { SITES as N, SITES_H as H, SITES_W as W, counted, loose } from "@/lib/figures"
 import { prefersStill } from "./still"
-
-const N = 137
-const W = 560
-const H = 300
-const round = (n: number) => Math.round(n * 10) / 10
-
-/** Loose in the code: an even scatter, the same on the server and the client. */
-const loose = Array.from({ length: N }, (_, i) => ({
-  x: round(14 + ((i * 0.61803) % 1) * (W - 28)),
-  y: round(14 + ((i + 0.5) / N) * (H - 28)),
-}))
-
-/** The same 137 dots, two abreast along the strokes of "137". */
-const counted = (() => {
-  const arc = (cx: number, cy: number, r: number, from: number, to: number) =>
-    Array.from({ length: 13 }, (_, i) => {
-      const a = from + ((to - from) * i) / 12
-      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]
-    })
-  const strokes = [
-    [[42, 90], [76, 59]],
-    [[92, 44], [92, 256]],
-    arc(250, 98, 52, -2.7, 1.5),
-    arc(250, 202, 54, -0.95, 2.7),
-    [[378, 48], [500, 48], [424, 256]],
-  ]
-  const lengths = strokes.map((s) =>
-    s.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0)
-  )
-  const pairs = Math.ceil(N / 2)
-  const gap = lengths.reduce((a, b) => a + b) / (pairs - 1)
-  const dots: { x: number; y: number }[] = []
-  let along = 0
-  for (const s of strokes)
-    for (let i = 1; i < s.length; i++) {
-      const [ax, ay] = s[i - 1]
-      const d = Math.hypot(s[i][0] - ax, s[i][1] - ay)
-      const ux = (s[i][0] - ax) / d
-      const uy = (s[i][1] - ay) / d
-      for (; along <= d + 0.001; along += gap)
-        for (const side of [-6, 6])
-          dots.push({ x: round(ax + ux * along - uy * side), y: round(ay + uy * along + ux * side) })
-      along -= d
-    }
-  while (dots.length < N) dots.push(dots[dots.length - 1])
-  return dots.slice(0, N)
-})()
 
 /** Each dot is one code site a schema change breaks. Find them all. */
 export function CodeSites() {

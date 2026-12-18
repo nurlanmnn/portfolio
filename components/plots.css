@@ -1,0 +1,619 @@
+/* The work section. Every rule outside the last block is the finished picture;
+   [data-play] adds the animation that leads up to it, held on its first frame
+   while "ready". Each story runs once and is over within five seconds. */
+
+.plots {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.plots li {
+  grid-column: span 7;
+}
+
+.plots li:nth-child(2),
+.plots li:nth-child(3) {
+  grid-column: span 5;
+}
+
+.plots li:nth-child(5) {
+  grid-column: 1 / -1;
+}
+
+.plots a {
+  --pad-card: clamp(18px, 2.2vw, 28px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  text-decoration: none;
+}
+
+.plots a:focus-visible {
+  border-radius: 18px;
+}
+
+.plots .intro {
+  container-type: inline-size;
+  display: block;
+  margin: var(--pad-card) var(--pad-card) 20px;
+}
+
+/* Edge to edge in the card, like the poster it leads to. */
+.plots .title {
+  font-size: calc(100cqi / var(--line));
+}
+
+.plots .line {
+  display: block;
+  max-width: 40ch;
+  margin-top: 14px;
+  text-wrap: pretty;
+}
+
+.plots a:hover .line {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.act {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 340px;
+  margin-top: auto;
+  overflow: hidden;
+}
+
+.act svg {
+  display: block;
+}
+
+.act .app {
+  display: block;
+  height: auto;
+}
+
+/* ---------- Schema Sentinel ---------- */
+
+.act-schema-sentinel {
+  padding: 0 var(--pad-card) var(--pad-card);
+}
+
+.act-schema-sentinel svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.act-schema-sentinel circle {
+  fill: #ffcf3f;
+  stroke: #ffcf3f;
+  stroke-width: 1.5;
+}
+
+.scan {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  opacity: 0;
+}
+
+/* ---------- PickUp UCF ---------- */
+
+.act-pickup-ucf {
+  container-type: size;
+}
+
+.act-pickup-ucf .app {
+  position: absolute;
+  left: var(--pad-card);
+  top: 14px;
+  width: min(44%, 210px);
+  border-radius: 26px 26px 0 0;
+}
+
+.basket {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  width: 130px;
+  height: 200px;
+}
+
+.basket path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-linecap: round;
+}
+
+.basket .board {
+  stroke-width: 7;
+}
+
+.basket .post {
+  stroke-width: 5;
+}
+
+.basket .net {
+  stroke-width: 1.5;
+  transform-origin: 45px 86px;
+}
+
+.basket .rim {
+  stroke: #ffcf3f;
+  stroke-width: 6;
+}
+
+.ball-x,
+.ball-y {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50px;
+  height: 50px;
+}
+
+.ball-x {
+  transform: translateX(calc(100cqw - 150px));
+}
+
+.ball-y {
+  transform: translateY(calc(100cqh - 62px));
+}
+
+.ball-y circle {
+  fill: #ff9d3c;
+  stroke: #3a1608;
+  stroke-width: 2.5;
+}
+
+.ball-y path {
+  fill: none;
+  stroke: #3a1608;
+  stroke-width: 2;
+}
+
+/* ---------- Roomate ---------- */
+
+.act-roomate .app {
+  position: absolute;
+  left: var(--pad-card);
+  top: 26px;
+  width: min(42%, 200px);
+  border-radius: 26px 26px 0 0;
+  rotate: -4deg;
+}
+
+.bill {
+  position: absolute;
+  right: var(--pad-card);
+  top: 14px;
+  display: grid;
+  gap: 12px;
+  width: min(58%, 262px);
+}
+
+.slip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 0 14px;
+  background: #fffaf0;
+  color: #10223a;
+  white-space: nowrap;
+}
+
+.slip strong {
+  font-size: 1.25rem;
+}
+
+.slip:nth-child(1) {
+  rotate: 1.5deg;
+}
+.slip:nth-child(2) {
+  rotate: -2deg;
+}
+.slip:nth-child(3) {
+  rotate: 2.5deg;
+}
+.slip:nth-child(4) {
+  rotate: -1.5deg;
+}
+
+.total strong {
+  font-size: 1.75rem;
+}
+
+.slip:not(.total) {
+  position: relative;
+}
+
+.slip .stamp {
+  position: absolute;
+  right: 44px;
+  bottom: -9px;
+  padding: 1px 9px;
+  border-radius: 6px;
+  background: #1f7a48;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  rotate: -5deg;
+}
+
+/* ---------- Lenny Roasts ---------- */
+
+.act-lenny-roasts .app {
+  width: calc(100% - 2 * var(--pad-card));
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+.crowd {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100%, 560px);
+  translate: -50% 0;
+}
+
+.crowd .light {
+  fill: #fff2a8;
+  opacity: 0.6;
+  transform: rotate(-17deg);
+  transform-origin: 280px -20px;
+}
+
+.fan {
+  fill: #10223a;
+  stroke: #c9ec9b;
+  stroke-width: 2;
+}
+
+.fan.you {
+  fill: #c22f6c;
+  transform: translateY(-18px);
+}
+
+/* ---------- FlashPlanner ---------- */
+
+.act-flashplanner svg {
+  width: 100%;
+  height: 100%;
+}
+
+.act-flashplanner path {
+  fill: none;
+}
+
+.act-flashplanner .park {
+  fill: #a3d0a8;
+}
+
+.act-flashplanner .river {
+  stroke: #97caec;
+  stroke-width: 38;
+}
+
+.act-flashplanner .streets {
+  stroke: #10223a;
+  stroke-width: 2;
+  opacity: 0.14;
+}
+
+.act-flashplanner .tangle {
+  stroke: #10223a;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.act-flashplanner .best {
+  stroke: #d93a34;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+}
+
+.act-flashplanner circle {
+  fill: #10223a;
+}
+
+.act-flashplanner text {
+  fill: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+@media (min-width: 1101px) {
+  /* The map fills the right of the card; the app stands under the text. */
+  .plots li:nth-child(5) a {
+    position: relative;
+    height: 390px;
+  }
+
+  .plots li:nth-child(5) .intro {
+    width: calc(41.66% - 2 * var(--pad-card));
+  }
+
+  .act-flashplanner {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .act-flashplanner svg {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 58.33%;
+    background: #e0e8ff;
+  }
+
+  .day {
+    position: absolute;
+    left: var(--pad-card);
+    bottom: 0;
+    width: calc(41.66% - 2 * var(--pad-card));
+    height: 176px;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .day .app {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+}
+
+/* ---------- the stories ---------- */
+
+[data-play="ready"] .act * {
+  animation-play-state: paused !important;
+}
+
+[data-play] .act-schema-sentinel circle {
+  animation:
+    found 1ms var(--at) backwards,
+    gather 900ms var(--then) cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+
+[data-play] .scan {
+  animation: scan 1300ms linear;
+}
+
+@keyframes found {
+  from {
+    fill: #1d6b57;
+    stroke: #ffffff;
+  }
+}
+
+@keyframes gather {
+  from {
+    transform: var(--from);
+  }
+}
+
+@keyframes scan {
+  from {
+    opacity: 1;
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(560px);
+  }
+}
+
+[data-play] .ball-x {
+  animation: ball-x 2600ms 300ms linear backwards;
+}
+
+[data-play] .ball-y {
+  animation: ball-y 2600ms 300ms backwards;
+}
+
+[data-play] .basket .net {
+  animation: swish 420ms 1230ms ease-out;
+}
+
+/* The hoop's middle is 85px from the right, its rim 124px from the top. */
+@keyframes ball-x {
+  from {
+    transform: translateX(calc(100cqw - 250px)) rotate(-200deg);
+  }
+  36% {
+    transform: translateX(calc(100cqw - 110px)) rotate(0deg);
+  }
+  52% {
+    transform: translateX(calc(100cqw - 110px)) rotate(0deg);
+  }
+  to {
+    transform: translateX(calc(100cqw - 150px)) rotate(-90deg);
+  }
+}
+
+@keyframes ball-y {
+  from {
+    transform: translateY(calc(100cqh - 62px));
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  24% {
+    transform: translateY(8px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+  36% {
+    transform: translateY(99px);
+    animation-timing-function: cubic-bezier(0.4, 0.3, 0.8, 0.7);
+  }
+  52% {
+    transform: translateY(calc(100cqh - 62px));
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  64% {
+    transform: translateY(calc(100cqh - 130px));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  76% {
+    transform: translateY(calc(100cqh - 62px));
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  84% {
+    transform: translateY(calc(100cqh - 84px));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  92% {
+    transform: translateY(calc(100cqh - 62px));
+  }
+}
+
+@keyframes swish {
+  40% {
+    transform: scale(0.94, 1.28);
+  }
+}
+
+/* The slips start pressed together as one bill: 12px of gap each to close. */
+[data-play] .slip {
+  animation: tear 600ms calc(500ms + var(--n, 0) * 90ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+[data-play] .stamp {
+  animation: stamp 260ms calc(1200ms + var(--n) * 320ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes tear {
+  from {
+    rotate: 0deg;
+    translate: 0 calc(var(--n, 0) * -12px);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+[data-play] .crowd .light {
+  animation: search 2600ms 300ms ease-in-out backwards;
+}
+
+[data-play] .you {
+  animation: picked 500ms 2800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes search {
+  from {
+    transform: rotate(24deg);
+  }
+  45% {
+    transform: rotate(-30deg);
+  }
+  72% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes picked {
+  from {
+    fill: #10223a;
+    transform: none;
+  }
+}
+
+[data-play] .tangle {
+  animation: untangle 1300ms 300ms ease-in backwards;
+}
+
+[data-play] .best {
+  animation: best 1500ms 1300ms ease-in-out backwards;
+}
+
+[data-play] .number {
+  animation: number 320ms calc(1300ms + var(--i) * 230ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes untangle {
+  from,
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes best {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes number {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 1100px) {
+  .plots li:nth-child(n) {
+    grid-column: span 6;
+  }
+
+  .plots li:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+
+  .act-flashplanner {
+    height: auto;
+  }
+
+  .act-flashplanner svg {
+    height: auto;
+    background: #e0e8ff;
+  }
+
+  .day {
+    display: none;
+  }
+
+  .act-roomate .app {
+    width: min(48%, 200px);
+  }
+}
+
+@media (max-width: 760px) {
+  .plots li:nth-child(n) {
+    grid-column: 1 / -1;
+  }
+
+  .act {
+    height: 290px;
+  }
+
+  .act-schema-sentinel,
+  .act-flashplanner {
+    height: auto;
+  }
+
+  .bill {
+    top: 8px;
+  }
+
+  .slip {
+    min-height: 54px;
+    padding: 0 10px;
+  }
+}
