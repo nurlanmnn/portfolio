@@ -50,7 +50,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return (
     <div className="page">
       <header className="topbar">
-        <Link className="back" href="/#index">
+        <Link className="back" href="/#work">
           <ArrowLeft />
           {personalInfo.name}
         </Link>

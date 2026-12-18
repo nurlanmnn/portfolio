@@ -28,7 +28,7 @@ export default function NotFound() {
         />
         <p className="case-lede">
           This address doesn’t match anything here. See{" "}
-          <Link href="/#index">all projects and experience</Link>.
+          <Link href="/#work">all projects and experience</Link>.
         </p>
       </main>
     </div>

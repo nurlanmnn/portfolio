@@ -2,25 +2,23 @@
 version: 1
 slug: "app-page-tsx"
 primary_target: "app/page.tsx"
-related_targets: ["app/projects/[slug]/page.tsx"]
+related_targets: ["components/campus.tsx", "lib/town.ts", "lib/places.ts", "app/home.css"]
 ---
 
-# Home (/) and project pages (/projects/[slug])
+# Home (/)
 
 Mode: Experience. Audience: recruiters and engineers screening new-grad SWE candidates, often on a phone. Job: enjoy a few seconds, understand the work, open a project, the resume, or email. Constraint: nothing gated; no jokes.
 
-Chosen by the user (pinned, overrides the roll): quiet, elegant index layout after a reference the user supplied, plus ONE signature piece: the living name.
+Chosen by the user from four built mockups, replacing the quiet index with the living name.
 
 ## Direction contract
 
-THESIS: One living object, everything else quiet. Type is the only material that moves: the name leads, and at the user's request row titles, project titles and the next-project link answer the cursor with the same font axes. At rest the page is a calm, scannable index, Experience before Projects. Refuses the category default of a dark hero with buttons over a grid of project cards.
+THESIS: The work is a place. A small 3D campus where every job and project is a building that shows what it does: a pickup game, a cutaway flat, a watchtower, a stage, a station.
 
-OWN-WORLD: Neutral near-white ground (#fafafa) with ink #121212, one grey for secondary text, hairline rules, no cards, no shadows, no colour except a single ink-blue for focus and selection. One family, Roboto Flex: the name shows its whole axis range, everything else is small and regular. Dark variant follows the system until the visitor uses the header toggle.
+OWN-WORLD: Flat sky colour edge to edge, toy-like primitives, no downloaded models. Day and night follow the site's theme toggle; at night windows light up and the watchtower sweeps. One family, Gabarito. Each project keeps one colour pair in the town, its panel and its card.
 
-STORY: The visitor plays with the name for a few seconds, reads one paragraph and three timeline rows, scans the index, and opens a project, the resume, or email.
+STORY: The visitor sees the name and the town together, opens a building or two, then finds everything listed in full below: experience first, then projects, stack, contact.
 
-FIRST VIEWPORT: Small top row (location left; Resume and Email right). "Nurlan / Mammadli" on two lines, as wide as the column, thin at rest; letters swell in weight, narrow, and lean toward the pointer or a dragging finger. A one-line hint beneath. Bio and the year/org/role rows start just inside the fold on desktop.
+RULES: The intro text never waits for the 3D. A still picture stands in until the scene is ready and stays if WebGL is missing or Data Saver is on. Reduced motion starts paused. Turning the town never requires dragging.
 
-FORM: User-pinned direction from their reference; living-name signature chosen by the user from three options. seed: 20ac10a4dd80d778 (roll superseded by user pin).
-
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+NEXT: Project pages (/projects/[slug]) still use the earlier quiet style. Planned: one full-colour poster per project, each with a working toy, using the same colour pairs.
