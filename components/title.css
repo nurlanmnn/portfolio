@@ -1,0 +1,43 @@
+/* Every project title keeps its own lettering wherever it appears. --line is the title's width in ems on one line, and --word
+   that of its longest word, both measured in the browser, so the size is right
+   from the first paint. */
+.title {
+  display: block;
+  font-family: var(--font-poster), var(--font-town), sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.title-schema-sentinel {
+  --line: 7.28;
+  --word: 3.6;
+  font-stretch: 88%;
+  font-weight: 700;
+}
+.title-pickup-ucf {
+  --line: 3.95;
+  --word: 2.56;
+  letter-spacing: 0;
+  font-stretch: 62%;
+  font-weight: 900;
+}
+.title-roomate {
+  --line: 6.92;
+  --word: 6.92;
+  font-stretch: 150%;
+  font-weight: 400;
+}
+.title-lenny-roasts {
+  --line: 8.04;
+  --word: 4.32;
+  font-stretch: 120%;
+  font-weight: 560;
+}
+.title-flashplanner {
+  --line: 5.03;
+  --word: 5.03;
+  letter-spacing: -0.015em;
+  font-stretch: 70%;
+  font-weight: 800;
+}

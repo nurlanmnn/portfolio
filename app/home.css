@@ -1,0 +1,660 @@
+/* The homepage: a little campus. Day and night follow the theme toggle.
+   Everything is scoped under .home so the project pages keep their own colours. */
+
+:root:has(.home) {
+  --bg: #8fcfe6;
+  --town-ink: #10223a;
+  --focus: #10223a;
+  --sun: #ffcf3f;
+  --jobs: #ffcf3f;
+  --jobs-ink: #10223a;
+  --work: #ffffff;
+  --card: #ffffff;
+  --card-quiet: #4a5a70;
+  --soft: #e4edf3;
+  --contact: #10223a;
+  --still: url("/town/day.webp");
+}
+
+/* Keep these two dark blocks identical: system default, then chosen. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):has(.home) {
+    --bg: #221b57;
+    --town-ink: #ffffff;
+    --focus: #ffcf3f;
+    --jobs: #191344;
+    --jobs-ink: #ffffff;
+    --work: #120d35;
+    --card: #2b2369;
+    --card-quiet: #c5c0ea;
+    --soft: #3d348a;
+    --contact: #0a0722;
+    --still: url("/town/night.webp");
+  }
+}
+
+:root[data-theme="dark"]:has(.home) {
+  --bg: #221b57;
+  --town-ink: #ffffff;
+  --focus: #ffcf3f;
+  --jobs: #191344;
+  --jobs-ink: #ffffff;
+  --work: #120d35;
+  --card: #2b2369;
+  --card-quiet: #c5c0ea;
+  --soft: #3d348a;
+  --contact: #0a0722;
+  --still: url("/town/night.webp");
+}
+
+.home {
+  --gutter: clamp(16px, 3vw, 40px);
+  color: var(--town-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home) {
+    scroll-behavior: smooth;
+  }
+}
+
+.home h1,
+.home h2,
+.home h3,
+.home .name {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* ---------- header ---------- */
+
+.home-bar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 14px var(--gutter);
+  pointer-events: none;
+}
+
+.home-bar > * {
+  pointer-events: auto;
+}
+
+.home-bar ul {
+  display: flex;
+  border-radius: 99px;
+}
+
+/* An open building fills the view, so the menu needs something behind it. */
+.home:has([data-open]) .home-bar ul {
+  background: var(--bg);
+}
+
+.home-bar a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-bar a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- shared bits ---------- */
+
+.home .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 20px;
+}
+
+.home .actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.home .actions .button {
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--town-ink);
+  color: var(--bg);
+  text-decoration: none;
+  transition: background-color 160ms ease-out;
+}
+
+.home .actions .button:hover {
+  background: var(--sun);
+  color: #10223a;
+}
+
+/* ---------- the town ---------- */
+
+.scene {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+  max-height: 1100px;
+  overflow: hidden;
+}
+
+.hello {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: clamp(76px, 11vh, 120px);
+  width: min(400px, 30vw);
+  pointer-events: none;
+  transition:
+    opacity 300ms ease-out,
+    visibility 300ms;
+}
+
+.hello a {
+  pointer-events: auto;
+}
+
+.home h1 {
+  margin-bottom: 20px;
+  font-size: clamp(3rem, 6.4vw, 5.75rem);
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+}
+
+.hello p + p {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  cursor: grab;
+  transition: opacity 400ms ease-out;
+}
+
+.stage canvas[data-near] {
+  cursor: pointer;
+}
+
+.stage canvas:active {
+  cursor: grabbing;
+}
+
+[data-ready] .stage canvas {
+  opacity: 1;
+}
+
+/* 38 by 30 units of the scene, sized to match the camera in lib/town.ts. */
+.town-still {
+  position: absolute;
+  left: 66.5%;
+  top: calc(50% + 51px);
+  width: min(70.37cqw, calc((100cqh - 126px) * 1.3718));
+  aspect-ratio: 38 / 30;
+  translate: -50% -50%;
+  background: var(--still) center / 100% 100% no-repeat;
+  transition: opacity 200ms 300ms ease-out;
+}
+
+[data-ready] .town-still {
+  opacity: 0;
+}
+
+.signs {
+  visibility: hidden;
+}
+
+[data-ready] .signs {
+  visibility: visible;
+}
+
+.signs button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #10223a;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  will-change: transform;
+}
+
+/* A stem down to the roof, and a taller touch area. */
+.signs button::after {
+  content: "";
+  position: absolute;
+  left: var(--stem-x, 50%);
+  top: 100%;
+  width: 3px;
+  height: var(--stem, 8px);
+  margin-left: -1.5px;
+  background: inherit;
+}
+
+.signs button::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.signs button:hover,
+.signs button[data-near],
+.signs button[aria-expanded="true"] {
+  z-index: 1;
+  background: var(--sun);
+}
+
+.signs button[data-hidden] {
+  visibility: hidden;
+}
+
+.town-controls {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  visibility: hidden;
+  font-size: 1rem;
+}
+
+[data-ready] .town-controls {
+  visibility: visible;
+}
+
+.town-controls p {
+  margin-right: 8px;
+}
+
+.town-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.town-controls button:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.town-controls svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- inside a building ---------- */
+
+.place {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter);
+  top: 74px;
+  bottom: 20px;
+  width: min(430px, 38vw);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  background: var(--card);
+  visibility: hidden;
+  transform: translateX(calc(100% + var(--gutter)));
+  transition:
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 480ms;
+}
+
+[data-open] .place {
+  visibility: visible;
+  transform: none;
+}
+
+.place:focus-visible {
+  border-radius: 20px;
+  outline-offset: -4px;
+}
+
+.place-close {
+  position: sticky;
+  z-index: 1;
+  top: 12px;
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 12px 12px -56px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #10223a;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.place-close:hover {
+  background: var(--sun);
+  color: #10223a;
+}
+
+.place-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.place-shots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  height: 230px;
+  padding: 20px 20px 0;
+  overflow: hidden;
+}
+
+.place-shots img {
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  border-radius: 10px 10px 0 0;
+  object-fit: cover;
+  object-position: left top;
+}
+
+.place-shots img.phone {
+  width: 42%;
+  border-radius: 18px 18px 0 0;
+}
+
+.place-body {
+  padding: 24px 24px 8px;
+}
+
+.place-body h2 {
+  max-width: calc(100% - 48px);
+  margin-bottom: 8px;
+  font-size: 2.125rem;
+}
+
+.place-shots + .place-body h2 {
+  max-width: none;
+}
+
+.place-body .quiet {
+  margin-bottom: 12px;
+  color: var(--card-quiet);
+}
+
+.place-body ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.place-next {
+  padding: 8px 24px 24px;
+}
+
+.place-next button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--soft);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.place-next button:hover {
+  background: var(--sun);
+  color: #10223a;
+}
+
+/* ---------- the full list ---------- */
+
+.band {
+  padding: clamp(56px, 8vw, 110px) var(--gutter);
+}
+
+.band .inner {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.band h2 {
+  margin-bottom: clamp(28px, 4vw, 44px);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  letter-spacing: -0.03em;
+}
+
+.jobs {
+  background: var(--jobs);
+  color: var(--jobs-ink);
+}
+
+.jobs article {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 12px 40px;
+  padding: 26px 0;
+  border-top: 3px solid currentColor;
+}
+
+.jobs article:last-child {
+  padding-bottom: 0;
+}
+
+.jobs h3 {
+  margin-bottom: 8px;
+  font-size: 1.625rem;
+}
+
+.jobs .did {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+}
+
+.jobs .with {
+  font-weight: 700;
+}
+
+.work {
+  background: var(--work);
+}
+
+.stack-title {
+  margin: clamp(48px, 6vw, 80px) 0 24px;
+  font-size: 1.625rem;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 28px;
+}
+
+.stack dt {
+  font-weight: 700;
+}
+
+.contact {
+  --focus: #ffcf3f;
+  background: var(--contact);
+  color: #ffffff;
+}
+
+.contact .address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: clamp(1.125rem, 4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.contact .copy {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--sun);
+  color: #10223a;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.contact .small {
+  margin-top: 48px;
+  font-size: 0.9375rem;
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (min-width: 960px) {
+  .scene:has([data-open]) .hello,
+  [data-open] .town-controls {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 959px) {
+  .scene {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding-top: 84px;
+  }
+
+  .hello {
+    position: static;
+    width: auto;
+    max-width: 560px;
+    padding: 0 var(--gutter);
+  }
+
+  .home h1 {
+    margin-bottom: 14px;
+    font-size: clamp(3rem, 16vw, 6rem);
+  }
+
+  .stage {
+    position: relative;
+    inset: auto;
+    height: min(100vw, 720px);
+  }
+
+  .town-still {
+    left: 50%;
+    top: 50%;
+    width: min(100.5cqw, 135.7cqh);
+  }
+
+  .town-controls {
+    position: static;
+    padding: 0 var(--gutter) 20px;
+  }
+
+  .town-controls p {
+    margin-right: auto;
+  }
+
+  .place {
+    position: fixed;
+    z-index: 20;
+    inset: auto 8px 8px;
+    width: auto;
+    max-width: 560px;
+    max-height: 58svh;
+    margin: 0 auto;
+    transform: translateY(calc(100% + 8px));
+  }
+}
+
+@media (max-width: 760px) {
+  .home-bar {
+    justify-content: space-between;
+    padding-left: 4px;
+  }
+
+  .home-bar a {
+    padding: 0 9px;
+    font-size: 1rem;
+  }
+
+  .signs button {
+    min-height: 26px;
+    padding: 0 8px;
+    font-size: 0.8125rem;
+  }
+
+  .jobs article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home *,
+  .home *::before,
+  .home *::after {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .home-bar {
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+
+  .home-bar a {
+    padding: 0 4px;
+  }
+}

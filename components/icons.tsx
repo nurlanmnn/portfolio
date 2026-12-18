@@ -44,3 +44,33 @@ export const Moon = ({ className }: { className?: string }) => (
     <path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z" />
   </svg>
 )
+
+export const TurnLeft = () => (
+  <svg {...base}>
+    <path d="M3 8.5a5 5 0 1 0 1.6-3.7L3 6.3M3 3v3.3h3.3" />
+  </svg>
+)
+
+export const TurnRight = () => (
+  <svg {...base}>
+    <path d="M13 8.5a5 5 0 1 1-1.6-3.7L13 6.3M13 3v3.3H9.7" />
+  </svg>
+)
+
+export const Pause = () => (
+  <svg {...base} strokeWidth={2}>
+    <path d="M5.5 4v8M10.5 4v8" />
+  </svg>
+)
+
+export const Play = () => (
+  <svg {...base}>
+    <path d="M5 3.5v9l7.5-4.5z" fill="currentColor" />
+  </svg>
+)
+
+export const Close = () => (
+  <svg {...base} strokeWidth={2}>
+    <path d="m4 4 8 8M12 4l-8 8" />
+  </svg>
+)
