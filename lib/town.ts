@@ -57,7 +57,7 @@ export function createTown(o: Options): Town {
   sun.shadow.normalBias = 0.03
   scene.add(sky, sun)
 
-  const { glass, lamp, moving, animate, setNight: lightTown } = build(scene)
+  const { moving, animate, setNight: lightTown } = build(scene)
   mergeStatic(scene, moving)
 
   // ---------- camera and loop ----------
@@ -118,8 +118,6 @@ export function createTown(o: Options): Town {
     sky.intensity = (0.64 - 0.28 * night) * Math.PI
     sun.intensity = (0.62 - 0.36 * night) * Math.PI
     sun.color.copy(dayLight).lerp(moonLight, night)
-    glass.emissiveIntensity = night * 0.95
-    lamp.emissiveIntensity = night
     lightTown(night)
     animate(time)
     renderer.render(scene, camera)
@@ -198,7 +196,10 @@ export function createTown(o: Options): Town {
         obj.geometry.dispose()
         materials.add(obj.material)
       })
-      materials.forEach((m) => m.dispose())
+      materials.forEach((m) => {
+        if (m instanceof T.MeshLambertMaterial) m.map?.dispose()
+        m.dispose()
+      })
       sun.shadow.map?.dispose()
       renderer.dispose()
     },
@@ -246,6 +247,30 @@ function build(scene: T.Scene) {
   const glass = new T.MeshLambertMaterial({ color: "#9fd8ec", emissive: "#ffc94d", emissiveIntensity: 0 })
   const lamp = new T.MeshLambertMaterial({ color: "#fff6d0", emissive: "#ffdf80", emissiveIntensity: 0 })
 
+  /** The trip drawn on FlashPlanner's map: ink by day, lit by night. */
+  const route = new T.MeshLambertMaterial({ color: "#1b2f6b", emissive: "#ffc94d", emissiveIntensity: 0 })
+  const signs: T.MeshLambertMaterial[] = []
+
+  /** A material painted with a 2D canvas, for signs and the map. */
+  const picture = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+    const c = document.createElement("canvas")
+    c.width = w
+    c.height = h
+    const g = c.getContext("2d")
+    if (g) draw(g)
+    const map = new T.CanvasTexture(c)
+    map.anisotropy = 8
+    return new T.MeshLambertMaterial({ map })
+  }
+  const sign = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+    const m = picture(w, h, draw)
+    m.emissive.set("#ffffff")
+    m.emissiveMap = m.map
+    m.emissiveIntensity = 0
+    signs.push(m)
+    return m
+  }
+
   type Paint = string | T.Material
   const add = (geo: T.BufferGeometry, color: Paint, x: number, y: number, z: number, to: T.Object3D = scene) => {
     const mesh = new T.Mesh(geo, typeof color === "string" ? paint(color) : color)
@@ -280,7 +305,7 @@ function build(scene: T.Scene) {
   roomate()
   const tower = schemaSentinel()
   const dragon = lennyRoasts()
-  const { van, pins } = flashPlanner()
+  const { van, pins, plane, traveller, stops } = flashPlanner()
   brownAndBrown()
   handshake()
   mathLab()
@@ -456,18 +481,105 @@ function build(scene: T.Scene) {
     return dragon
   }
 
-  /** A station, with a van that drives the ring road past four map pins. */
+  /**
+   * A fold-out map with a trip across it, a suitcase and a circling plane. The
+   * van drives the ring road past four more pins.
+   */
   function flashPlanner() {
     const g = plot(8, 0)
     const navy = "#1b2f6b"
-    box(5.6, 0.15, 5.6, "#e7ecfa", 0, 0, 0, g)
-    box(4.4, 1.9, 2, "#8ba9f5", -0.2, 0.15, -1.4, g)
-    box(4.8, 0.22, 2.9, navy, -0.2, 2.05, -1.1, g)
-    for (let i = 0; i < 4; i++) box(0.7, 1, 0.06, glass, -1.75 + i * 1.03, 0.55, -0.38, g)
-    box(0.9, 1.4, 0.14, navy, 1.9, 0.7, 1.6, g)
-    cyl(0.06, 0.06, 0.7, "#33405a", 1.9, 0.15, 1.6, g)
-    box(1.8, 0.25, 0.5, "#b0764a", -0.8, 0.45, 1.2, g)
-    box(1.6, 0.32, 0.3, "#33405a", -0.8, 0.15, 1.2, g)
+    box(5.6, 0.15, 5.6, "#3f5bb5", 0, 0, 0, g)
+
+    // Map space is 0 to 1 across and down; the folds run across it.
+    const w = 5
+    const d = 3.7
+    const fold = (u: number) => 0.28 + 0.42 * (1 - Math.abs(((u * 4) % 2) - 1))
+    const onMap = (u: number, v: number, lift = 0) =>
+      new T.Vector3((u - 0.5) * w, fold(u) + lift, 0.8 + (v - 0.5) * d)
+    const stops: [number, number][] = [
+      [0.1, 0.78],
+      [0.28, 0.3],
+      [0.47, 0.62],
+      [0.66, 0.2],
+      [0.88, 0.7],
+    ]
+
+    const paper = picture(1000, 740, (c) => {
+      c.fillStyle = "#f7dc9c"
+      c.fillRect(0, 0, 1000, 740)
+      c.fillStyle = "#7cc47a"
+      c.fillRect(40, 40, 170, 190)
+      c.fillRect(560, 470, 230, 200)
+      c.lineCap = "round"
+      c.strokeStyle = "#3fa9dc"
+      c.lineWidth = 90
+      c.beginPath()
+      c.moveTo(400, -60)
+      c.bezierCurveTo(330, 260, 620, 330, 480, 800)
+      c.stroke()
+      c.strokeStyle = "#fffaf0"
+      c.lineWidth = 16
+      c.beginPath()
+      for (const x of [250, 550, 810]) {
+        c.moveTo(x, 0)
+        c.lineTo(x + 40, 740)
+      }
+      for (const y of [140, 350, 560]) {
+        c.moveTo(0, y + 30)
+        c.lineTo(1000, y - 30)
+      }
+      c.stroke()
+    })
+    paper.side = T.DoubleSide
+    const sheet = new T.PlaneGeometry(w, d, 4, 1).rotateX(-Math.PI / 2)
+    const at = sheet.attributes.position
+    for (let i = 0; i < at.count; i++) at.setY(i, fold(at.getX(i) / w + 0.5))
+    const creased = sheet.toNonIndexed()
+    creased.computeVertexNormals()
+    sheet.dispose()
+    add(creased, paper, 0, 0, 0.8, g)
+
+    const tops = ["#e2523b", "#ffcf3f", "#e2523b", "#ffcf3f", "#e2523b"]
+    stops.forEach(([u, v], i) => {
+      const p = onMap(u, v)
+      add(new T.ConeGeometry(0.2, 0.55, 14), tops[i], p.x, p.y + 0.27, p.z, g).rotation.x = Math.PI
+      ball(0.23, tops[i], p.x, p.y + 0.66, p.z, g)
+      ball(0.1, "#ffffff", p.x + 0.1, p.y + 0.71, p.z + 0.16, g)
+      const next = stops[i + 1]
+      if (!next) return
+      for (let k = 1; k < 8; k++) {
+        const q = onMap(u + ((next[0] - u) * k) / 8, v + ((next[1] - v) * k) / 8, 0.04)
+        ball(0.06, route, q.x, q.y, q.z, g)
+      }
+    })
+
+    // Suitcase
+    box(3, 1.9, 0.9, "#7f9df5", -0.5, 0.27, -1.95, g)
+    for (const x of [-1.35, 0.35]) {
+      box(0.26, 1.96, 0.96, navy, x, 0.24, -1.95, g)
+      box(0.34, 0.2, 0.06, "#ffcf3f", x, 1.35, -1.44, g)
+      cyl(0.12, 0.12, 0.12, "#1c2536", x, 0.15, -1.95, g)
+    }
+    for (const x of [-0.95, -0.05]) box(0.12, 0.36, 0.2, navy, x, 2.17, -1.95, g)
+    box(1.02, 0.14, 0.22, navy, -0.5, 2.5, -1.95, g)
+    cyl(0.3, 0.3, 0.04, "#e2523b", -0.5, 1.15, -1.49, g).rotation.x = Math.PI / 2
+    cyl(0.24, 0.24, 0.05, "#ffcf3f", 1.01, 1.3, -1.95, g).rotation.z = Math.PI / 2
+
+    const plane = actor(g)
+    cyl(0.17, 0.17, 1.1, "#ffffff", 0, -0.55, 0, plane, 14).rotation.x = Math.PI / 2
+    // cyl() lifts by half its height; lay the body back on the axis.
+    plane.children[0].position.y = 0
+    ball(0.17, "#e2523b", 0, 0, 0.55, plane).scale.z = 1.6
+    box(2, 0.05, 0.36, "#e2523b", 0, 0, -0.06, plane)
+    box(0.75, 0.05, 0.24, "#e2523b", 0, 0.04, -0.55, plane)
+    box(0.05, 0.4, 0.26, "#e2523b", 0, 0.04, -0.55, plane)
+    ball(0.06, lamp, -1, 0.03, -0.06, plane)
+    ball(0.06, lamp, 1, 0.03, -0.06, plane)
+
+    const traveller = actor(g)
+    cyl(0.1, 0.14, 0.34, navy, 0, 0, 0, traveller, 12)
+    ball(0.12, skin[1], 0, 0.46, 0, traveller)
+    box(0.18, 0.24, 0.12, "#ffcf3f", 0, 0.08, -0.15, traveller)
 
     const pins = [
       [-4, -5.5],
@@ -490,22 +602,60 @@ function build(scene: T.Scene) {
     box(1, 0.28, 0.83, glass, -0.2, 1.1, 0, van)
     for (const x of [-0.55, 0.55])
       for (const z of [-0.42, 0.42]) cyl(0.22, 0.22, 0.12, "#1c2536", x, 0.16, z, van, 14).rotation.x = Math.PI / 2
-    return { van, pins }
+    return { van, pins, plane, traveller, stops: stops.map(([u, v]) => ({ u, v, onMap })) }
   }
 
   function brownAndBrown() {
     const g = plot(-8, -8)
+    const navy = "#002855"
+    const serif = "Georgia, 'Times New Roman', 'Noto Serif', serif"
     box(5.6, 0.15, 5.6, "#e6e1da", 0, 0, 0, g)
-    box(4, 8, 3.6, "#a5573b", -0.4, 0.15, -0.4, g)
-    box(4.2, 0.35, 3.8, "#f1e3d0", -0.4, 8.15, -0.4, g)
+    box(4, 6.75, 3.6, "#a5573b", -0.4, 0.15, -0.4, g)
     box(2, 3.6, 2, "#c47a55", 1.5, 0.15, 1.2, g)
     box(2.2, 0.25, 2.2, "#f1e3d0", 1.5, 3.75, 1.2, g)
-    for (let y = 0; y < 6; y++)
+    for (let y = 0; y < 5; y++)
       for (let i = 0; i < 3; i++) {
         // The annex hides these lower windows.
         if (y > 2 || i === 0) box(0.65, 0.75, 0.06, glass, -1.75 + i * 1.2, 1 + y * 1.15, 1.42, g)
         if (y > 2 || i > 0) box(0.06, 0.75, 0.65, glass, 1.62, 1 + y * 1.15, 0.75 - i * 1.15, g)
       }
+
+    // The wordmark wraps the top floor and the monogram stands on the roof,
+    // both on the two sides that face the visitor.
+    const wordmark = sign(1024, 256, (c) => {
+      c.fillStyle = navy
+      c.fillRect(0, 0, 1024, 256)
+      c.fillStyle = "#ffffff"
+      c.font = `150px ${serif}`
+      c.textAlign = "center"
+      c.textBaseline = "middle"
+      c.fillText("Brown & Brown", 512, 134, 950)
+    })
+    const monogram = sign(512, 512, (c) => {
+      c.fillStyle = navy
+      c.fillRect(0, 0, 512, 512)
+      c.strokeStyle = "#ffffff"
+      c.lineWidth = 14
+      c.strokeRect(44, 44, 424, 424)
+      c.fillStyle = "#e0563f"
+      c.fillRect(37, 461, 438, 14)
+      c.fillStyle = "#ffffff"
+      c.font = `270px ${serif}`
+      c.textAlign = "center"
+      c.textBaseline = "alphabetic"
+      c.fillText("B", 206, 268)
+      c.fillText("B", 300, 428)
+    })
+    const panel = (w: number, h: number, m: T.Material, x: number, y: number, z: number, side: boolean) => {
+      const face = add(new T.PlaneGeometry(w, h), m, x, y, z, g)
+      if (side) face.rotation.y = Math.PI / 2
+    }
+    box(4.2, 1.05, 3.8, navy, -0.4, 6.9, -0.4, g)
+    panel(4.2, 1.05, wordmark, -0.4, 7.425, 1.51, false)
+    panel(3.8, 1.05, wordmark, 1.71, 7.425, -0.4, true)
+    box(1.9, 1.9, 1.9, navy, -0.2, 7.95, -0.2, g)
+    panel(1.9, 1.9, monogram, -0.2, 8.9, 0.76, false)
+    panel(1.9, 1.9, monogram, 0.76, 8.9, -0.2, true)
     for (let y = 0; y < 2; y++)
       for (let i = 0; i < 2; i++) {
         box(0.5, 0.8, 0.06, glass, 1.05 + i * 0.85, 0.9 + y * 1.35, 2.22, g)
@@ -551,11 +701,10 @@ function build(scene: T.Scene) {
     ball(0.1, "#ffffff", 0.55, 0.4, 0.38, pond)
 
     for (const [x, z, h] of [
-      [5.9, 6, 2.8],
-      [10.7, 6.1, 3.4],
+      [5.4, 8.3, 2.6],
+      [11.3, 8.4, 2.3],
       [10.9, 10.6, 2.5],
       [5.8, 10.4, 3.2],
-      [11.3, 2.6, 2.6],
       [-11.4, 4.9, 2.4],
       [2.7, 11.2, 2.8],
     ]) {
@@ -637,15 +786,32 @@ function build(scene: T.Scene) {
     van.position.set(ax + (bx - ax) * (lap - leg) - dz * lane, 0.05, az + (bz - az) * (lap - leg) + dx * lane)
     van.rotation.y = -Math.atan2(dz, dx)
 
+    const around = t * 0.7
+    plane.position.set(Math.sin(around) * 1.9, 3.7 + Math.sin(t * 1.1) * 0.12, Math.cos(around) * 1.9)
+    plane.rotation.set(0, around + Math.PI / 2, 0)
+    plane.rotateZ(-0.32)
+
+    // Walk the route, pause at the end, then start the day again.
+    const walk = Math.min(stops.length - 1.001, (t * 0.35) % (stops.length + 0.4))
+    const from = stops[Math.floor(walk)]
+    const to = stops[Math.floor(walk) + 1]
+    const f = walk % 1
+    const here = from.onMap(from.u + (to.u - from.u) * f, from.v + (to.v - from.v) * f)
+    traveller.position.copy(here)
+    traveller.position.y += Math.abs(Math.sin(t * 7)) * 0.06
+    traveller.rotation.y = Math.atan2((to.u - from.u) * 5, (to.v - from.v) * 3.7)
+
     pins.forEach((p, i) => (p.position.y = 0.1 + Math.abs(Math.sin(t * 1.6 + i)) * 0.22))
   }
 
   return {
-    glass,
-    lamp,
     moving,
     animate,
     setNight(night: number) {
+      glass.emissiveIntensity = night * 0.95
+      lamp.emissiveIntensity = night
+      route.emissiveIntensity = night
+      signs.forEach((m) => (m.emissiveIntensity = night * 0.85))
       tower.light.opacity = 0.34 * night
       tower.beam.visible = night > 0.01
     },
