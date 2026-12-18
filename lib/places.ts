@@ -28,7 +28,7 @@ const projectPlots: Record<string, Plot> = {
 /** Keyed by experience id. */
 const jobPlots: Record<string, Plot & { label: string }> = {
   "1": { x: -8, z: -8, height: 10.2, door: [-4.5, -8], label: "Brown & Brown" },
-  "2": { x: 0, z: 8, height: 3.9, door: [4.5, 8], label: "Handshake AI" },
+  "2": { x: 0, z: 8, height: 5.3, door: [4.5, 8], label: "Handshake AI" },
   "3": { x: 8, z: -8, height: 6.1, door: [8, -4.5], label: "UCF math lab" },
 }
 

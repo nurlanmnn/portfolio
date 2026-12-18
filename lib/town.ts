@@ -433,7 +433,7 @@ function build(scene: T.Scene) {
   const dragon = lennyRoasts()
   const { van, pins, plane, traveller, stops } = flashPlanner()
   brownAndBrown()
-  handshake()
+  const review = handshake()
   const flag = mathLab()
   const drops = reflectingPond()
   greenery()
@@ -791,18 +791,169 @@ function build(scene: T.Scene) {
       }
   }
 
+  /**
+   * A review studio. AI-made pictures and web pages ride a belt through a
+   * scanner and come out marked; the big screen repeats the latest verdict.
+   */
   function handshake() {
     const g = plot(0, 8)
+    const ink = "#1c2536"
+    const coral = "#f46d4e"
+    const pass = "#1f9d5b"
+    const fail = "#d93a34"
     box(5.6, 0.15, 5.6, "#dff0e4", 0, 0, 0, g)
-    box(3.6, 2.1, 2.4, "#f46d4e", -0.5, 0.15, -1, g)
-    box(3.9, 0.25, 2.7, "#ffffff", -0.5, 2.25, -1, g)
-    box(2.2, 1.2, 0.08, glass, -0.5, 0.65, 0.24, g)
-    box(0.08, 1.2, 1.3, glass, 1.32, 0.65, -1, g)
-    for (let i = 0; i < 3; i++) {
-      const x = -1.7 + i * 1.5
-      box(0.9, 0.6, 0.08, "#1c2536", x, 0.75, 1.6, g)
-      box(0.76, 0.46, 0.04, lamp, x, 0.82, 1.65, g)
-      box(1, 0.6, 0.4, "#b0764a", x, 0.15, 1.45, g)
+
+    type Draw = (c: CanvasRenderingContext2D) => void
+    const mark = (c: CanvasRenderingContext2D, good: boolean, x: number, y: number, r: number) => {
+      c.strokeStyle = "#ffffff"
+      c.lineWidth = r * 0.36
+      c.lineCap = "round"
+      c.lineJoin = "round"
+      c.beginPath()
+      if (good) {
+        c.moveTo(x - r * 0.55, y + r * 0.05)
+        c.lineTo(x - r * 0.12, y + r * 0.45)
+        c.lineTo(x + r * 0.58, y - r * 0.42)
+      } else {
+        c.moveTo(x - r * 0.45, y - r * 0.45)
+        c.lineTo(x + r * 0.45, y + r * 0.45)
+        c.moveTo(x + r * 0.45, y - r * 0.45)
+        c.lineTo(x - r * 0.45, y + r * 0.45)
+      }
+      c.stroke()
+    }
+    const landscape: Draw = (c) => {
+      c.fillStyle = "#8fd0f0"
+      c.fillRect(0, 0, 320, 240)
+      c.fillStyle = "#ffcf3f"
+      c.beginPath()
+      c.arc(235, 70, 32, 0, 7)
+      c.fill()
+      c.fillStyle = "#3f7f6d"
+      c.beginPath()
+      c.moveTo(0, 240)
+      c.lineTo(110, 80)
+      c.lineTo(190, 190)
+      c.lineTo(240, 130)
+      c.lineTo(320, 240)
+      c.fill()
+    }
+    // An AI picture with one sun too many.
+    const twoSuns: Draw = (c) => {
+      landscape(c)
+      c.fillStyle = "#ffcf3f"
+      c.beginPath()
+      c.arc(60, 58, 32, 0, 7)
+      c.fill()
+    }
+    const page =
+      (broken: boolean): Draw =>
+      (c) => {
+        c.fillStyle = "#ffffff"
+        c.fillRect(0, 0, 320, 240)
+        c.fillStyle = ink
+        c.fillRect(0, 0, 320, 36)
+        c.fillStyle = "#3f5bb5"
+        if (broken) {
+          c.save()
+          c.translate(40, 70)
+          c.rotate(0.22)
+          c.fillRect(0, 0, 210, 70)
+          c.restore()
+          c.fillStyle = "#b9c2d3"
+          c.fillRect(120, 110, 220, 24)
+          c.fillRect(150, 150, 220, 24)
+        } else {
+          c.fillRect(24, 58, 272, 78)
+          c.fillStyle = "#b9c2d3"
+          for (const x of [24, 120, 216]) c.fillRect(x, 156, 80, 60)
+        }
+      }
+    const work = [
+      { draw: landscape, good: true },
+      { draw: page(true), good: false },
+      { draw: page(false), good: true },
+      { draw: twoSuns, good: false },
+    ].map((w) => ({ ...w, face: sign(320, 240, w.draw) }))
+
+    // Studio, with the latest verdict on the front and a play button on the side
+    box(4.9, 2.9, 1.7, coral, -0.1, 0.15, -1.75, g)
+    box(5.1, 0.22, 1.9, "#ffffff", -0.1, 3.05, -1.75, g)
+    box(4.5, 2.35, 0.1, ink, -0.1, 0.5, -0.88, g)
+    box(0.1, 1.5, 1.3, ink, 2.38, 0.95, -1.75, g)
+    const play = sign(256, 300, (c) => {
+      c.fillStyle = "#3f5bb5"
+      c.fillRect(0, 0, 256, 300)
+      c.fillStyle = "#ffffff"
+      c.beginPath()
+      c.moveTo(90, 85)
+      c.lineTo(190, 150)
+      c.lineTo(90, 215)
+      c.fill()
+    })
+    add(new T.PlaneGeometry(1.14, 1.34), play, 2.44, 1.7, -1.75, g).rotation.y = Math.PI / 2
+
+    const screens = work.map(({ face, good }) => {
+      const screen = actor(g)
+      const verdict = sign(256, 256, (c) => {
+        c.fillStyle = good ? pass : fail
+        c.fillRect(0, 0, 256, 256)
+        mark(c, good, 128, 128, 92)
+      })
+      add(new T.PlaneGeometry(2.12, 2.15), face, -1.2, 1.675, -0.82, screen)
+      add(new T.PlaneGeometry(2.12, 2.15), verdict, 1, 1.675, -0.82, screen)
+      return screen
+    })
+
+    // Belt and scanner
+    box(5, 0.2, 1.1, ink, 0, 0.6, 1.2, g)
+    for (const x of [-2.1, -0.7, 0.7, 2.1]) box(0.16, 0.45, 0.9, "#7d879a", x, 0.15, 1.2, g)
+    for (const x of [-2.5, 2.5]) cyl(0.13, 0.13, 1.1, "#7d879a", x, 0.15, 1.2, g).rotation.x = Math.PI / 2
+    for (const z of [0.5, 1.9]) box(0.6, 1.75, 0.22, coral, 0, 0.15, z, g)
+    box(0.7, 0.3, 1.75, coral, 0, 1.9, 1.2, g)
+    ball(0.15, lamp, 0, 2.3, 1.2, g)
+
+    const cards = work.map(({ face, good }) => {
+      const card = actor(g)
+      box(0.92, 0.72, 0.08, "#ffffff", 0, 0, 0, card)
+      add(new T.PlaneGeometry(0.82, 0.62), face, 0, 0.36, 0.045, card)
+      const badge = new T.Group()
+      badge.position.set(0.1, 1, 0)
+      card.add(badge)
+      const tint = good ? pass : fail
+      const disc = cyl(0.31, 0.31, 0.1, tint, 0, 0, 0, badge)
+      disc.rotation.x = Math.PI / 2
+      disc.position.y = 0
+      const stamp = sign(128, 128, (c) => {
+        c.fillStyle = tint
+        c.fillRect(0, 0, 128, 128)
+        mark(c, good, 64, 64, 50)
+      })
+      add(new T.CircleGeometry(0.31, 28), stamp, 0, 0, 0.056, badge)
+      card.rotation.y = 0.45
+      return { card, badge }
+    })
+
+    return (t: number) => {
+      const length = 4.6
+      // Longer than the belt, so there is clear space between cards.
+      const loop = 6.8
+      let latest = 0
+      let nearest = Infinity
+      cards.forEach(({ card, badge }, i) => {
+        const x = ((t * 0.5 + (i * loop) / cards.length) % loop) - length / 2
+        // Grow in at one end of the belt and shrink away at the other.
+        const size = Math.min(1, (length / 2 - Math.abs(x)) * 4)
+        card.position.set(x, 0.8, 1.2)
+        card.scale.setScalar(Math.max(0.001, size))
+        badge.visible = x > 0.35
+        badge.scale.setScalar(Math.min(1, Math.max(0.001, (x - 0.35) * 5)))
+        if (x > 0.35 && x < nearest) {
+          nearest = x
+          latest = i
+        }
+      })
+      screens.forEach((screen, i) => (screen.visible = i === latest))
     }
   }
 
@@ -911,9 +1062,9 @@ function build(scene: T.Scene) {
 
   function greenery() {
     for (const [x, z, h] of [
-      [5.2, 11.2, 2.8],
+      [11.5, 7.4, 2.5],
       [-11.4, 4.9, 2.4],
-      [2.7, 11.2, 2.3],
+      [7.4, 11.5, 2.2],
     ]) {
       const palm = plot(x, z)
       cyl(0.1, 0.17, h, "#a9764a", 0, 0, 0, palm, 8).rotation.z = 0.07
@@ -1008,6 +1159,8 @@ function build(scene: T.Scene) {
       drops.setMatrixAt(i, place)
     }
     drops.instanceMatrix.needsUpdate = true
+
+    review(t)
 
     flag.rotation.y = Math.PI / 4 + Math.sin(t * 2) * 0.16
 
