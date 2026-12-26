@@ -507,6 +507,7 @@ function build(scene: T.Scene) {
   brownAndBrown()
   const review = handshake()
   const flag = mathLab()
+  const beetle = plantbug()
   const drops = reflectingPond()
   greenery()
   const walker = nurlan()
@@ -1102,9 +1103,92 @@ function build(scene: T.Scene) {
     return flag
   }
 
+  /**
+   * A vegetable bed whose sign says the tests pass, while a big beetle strolls
+   * between the rows. One smaller bug has been caught under a glass.
+   */
+  function plantbug() {
+    const g = plot(7, 9.7)
+    const red = "#e0402f"
+    const black = "#1b1f2a"
+    box(3.7, 0.12, 4.2, "#ece4cf", 0, 0, 0, g)
+    box(3.4, 0.5, 3.9, "#a9764a", 0, 0.1, 0, g)
+    box(3.1, 0.06, 3.6, "#5b3b28", 0, 0.58, 0, g)
+
+    const sprout = (x: number, z: number, s: number) => {
+      cyl(0.04, 0.05, 0.4 * s, "#2f9e58", x, 0.62, z, g, 6)
+      for (const side of [-1, 1]) {
+        const leaf = ball(0.24 * s, "#4fc06a", x + side * 0.17 * s, 0.66 + 0.4 * s, z, g)
+        leaf.scale.set(1, 0.35, 0.6)
+        leaf.rotation.z = side * 0.5
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      sprout(-1.2 + i * 0.8, -0.55, 1)
+      sprout(-1.2 + i * 0.8, 1.45, 0.8)
+    }
+
+    const bug = (to: T.Object3D) => {
+      const shell = add(new T.SphereGeometry(0.6, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), red, 0, 0.12, 0, to)
+      shell.scale.set(0.9, 1, 1.15)
+      const seam = add(new T.TorusGeometry(0.6, 0.025, 6, 24, Math.PI), black, 0, 0.125, 0, to)
+      seam.rotation.y = Math.PI / 2
+      seam.scale.set(1.15, 1, 1)
+      for (const x of [-1, 1])
+        for (const [z, y, out] of [
+          [0.22, 0.56, 0.27],
+          [-0.28, 0.52, 0.3],
+        ])
+          ball(0.11, black, x * out, y, z, to)
+      ball(0.29, black, 0, 0.3, 0.68, to)
+      for (const x of [-1, 1]) {
+        ball(0.07, "#ffffff", x * 0.13, 0.41, 0.9, to)
+        const feeler = cyl(0.018, 0.018, 0.36, black, x * 0.17, 0.5, 0.8, to, 6)
+        feeler.rotation.set(0.5, 0, -x * 0.4)
+        for (const z of [-0.35, 0, 0.35]) box(0.32, 0.06, 0.07, black, x * 0.6, 0.04, z, to)
+      }
+    }
+    const loose = actor(g)
+    bug(loose)
+
+    // Caught
+    const caught = new T.Group()
+    caught.position.set(0.95, 0.64, -1.3)
+    caught.rotation.y = 0.8
+    caught.scale.setScalar(0.5)
+    g.add(caught)
+    bug(caught)
+    const jar = new T.MeshLambertMaterial({ color: "#d8f3ff", transparent: true, opacity: 0.38, depthWrite: false })
+    cyl(0.5, 0.5, 0.65, jar, 0.95, 0.64, -1.3, g)
+    add(new T.SphereGeometry(0.5, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), jar, 0.95, 1.29, -1.3, g)
+    ball(0.1, "#ffffff", 0.95, 1.86, -1.3, g)
+
+    const passed = sign(512, 288, (c) => {
+      c.fillStyle = "#1f7a48"
+      c.fillRect(0, 0, 512, 288)
+      c.strokeStyle = "#ffffff"
+      c.lineWidth = 38
+      c.lineCap = c.lineJoin = "round"
+      c.beginPath()
+      c.moveTo(166, 150)
+      c.lineTo(232, 212)
+      c.lineTo(350, 78)
+      c.stroke()
+    })
+    const board = new T.Group()
+    board.position.set(-0.75, 0.6, -1.4)
+    board.rotation.y = 0.3
+    g.add(board)
+    for (const x of [-0.6, 0.6]) box(0.1, 1.5, 0.1, "#8a5b3b", x, 0, 0, board)
+    box(1.75, 1.05, 0.1, "#ffffff", 0, 0.95, 0.05, board)
+    add(new T.PlaneGeometry(1.6, 0.9), passed, 0, 1.475, 0.11, board)
+    return loose
+  }
+
   /** UCF's round pond: stepped stone rings with a fountain in the middle. */
   function reflectingPond() {
-    const g = plot(8, 8)
+    const g = plot(10.35, 6.95)
+    g.scale.setScalar(0.58)
     cyl(3, 3, 0.14, "#d9cfbb", 0, 0, 0, g, 56)
     cyl(2.75, 2.75, 0.28, "#ece4d2", 0, 0, 0, g, 56)
     cyl(2.5, 2.5, 0.42, "#d9cfbb", 0, 0, 0, g, 56)
@@ -1152,9 +1236,9 @@ function build(scene: T.Scene) {
 
   function greenery() {
     for (const [x, z, h] of [
-      [11.5, 7.4, 2.5],
+      [6.9, 6.1, 2.6],
       [-11.4, 4.9, 2.4],
-      [7.4, 11.5, 2.2],
+      [11.8, 5.5, 2.2],
     ]) {
       const palm = plot(x, z)
       cyl(0.1, 0.17, h, "#a9764a", 0, 0, 0, palm, 8).rotation.z = 0.07
@@ -1246,6 +1330,11 @@ function build(scene: T.Scene) {
     drops.instanceMatrix.needsUpdate = true
 
     review(t)
+
+    // Up and down the path between the rows, turning at each end.
+    const pace = Math.sin(t * 0.5)
+    beetle.position.set(pace * 0.85, 0.64 + Math.abs(Math.sin(t * 7)) * 0.03, 0.45)
+    beetle.rotation.y = Math.PI / 4 + Math.max(-1, Math.min(1, Math.cos(t * 0.5) * 4)) * 0.7 + Math.sin(t * 9) * 0.04
 
     flag.rotation.y = Math.PI / 4 + Math.sin(t * 2) * 0.16
 

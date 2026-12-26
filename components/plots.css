@@ -12,12 +12,13 @@
   grid-column: span 7;
 }
 
-.plots li:nth-child(2),
-.plots li:nth-child(3) {
+.plots li:nth-child(3),
+.plots li:nth-child(4) {
   grid-column: span 5;
 }
 
-.plots li:nth-child(5) {
+.plots li:nth-child(1),
+.plots li:nth-child(6) {
   grid-column: 1 / -1;
 }
 
@@ -75,6 +76,47 @@
 .act .app {
   display: block;
   height: auto;
+}
+
+/* ---------- Plantbug ---------- */
+
+.act-plantbug {
+  height: auto;
+  padding: 0 var(--pad-card);
+}
+
+.act-plantbug > svg {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.act-plantbug .sheet {
+  fill: #fffaf0;
+}
+
+.act-plantbug .hit {
+  fill: #f9d3cd;
+}
+
+.act-plantbug text {
+  fill: #10223a;
+  font: 600 19px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+
+.act-plantbug .passed rect {
+  fill: #1f7a48;
+}
+
+.act-plantbug .passed text {
+  fill: #ffffff;
+  font: 700 22px var(--font-town), sans-serif;
+}
+
+.act-plantbug .caught {
+  opacity: 0.35;
+  filter: grayscale(1);
 }
 
 /* ---------- Schema Sentinel ---------- */
@@ -332,13 +374,30 @@
 }
 
 @media (min-width: 1101px) {
+  /* The code stands to the right of the text, cut off by the card. */
+  .plots .on-plantbug {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .plots .on-plantbug .intro {
+    flex: none;
+    width: calc(41.66% - 2 * var(--pad-card));
+  }
+
+  .act-plantbug {
+    flex: 1;
+    align-self: end;
+    padding-top: var(--pad-card);
+  }
+
   /* The map fills the right of the card; the app stands under the text. */
-  .plots li:nth-child(5) a {
+  .plots li:nth-child(6) a {
     position: relative;
     height: 390px;
   }
 
-  .plots li:nth-child(5) .intro {
+  .plots li:nth-child(6) .intro {
     width: calc(41.66% - 2 * var(--pad-card));
   }
 
@@ -377,6 +436,42 @@
 
 [data-play="ready"] .act * {
   animation-play-state: paused !important;
+}
+
+/* The tests pass; then the bugs walk in, and only one is noticed. */
+[data-play] .passed {
+  animation: stamp 260ms 400ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+[data-play] .crawl {
+  animation: crawl 900ms calc(1000ms + var(--i) * 260ms) cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+[data-play] .hit {
+  animation: appear 200ms calc(1700ms + var(--i) * 260ms) backwards;
+}
+
+[data-play] .caught {
+  animation: noticed 300ms 3300ms backwards;
+}
+
+@keyframes crawl {
+  from {
+    transform: translateX(180px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes noticed {
+  from {
+    opacity: 1;
+    filter: none;
+  }
 }
 
 [data-play] .act-schema-sentinel circle {
@@ -572,7 +667,8 @@
     grid-column: span 6;
   }
 
-  .plots li:nth-child(5) {
+  .plots li:nth-child(1),
+  .plots li:nth-child(6) {
     grid-column: 1 / -1;
   }
 
@@ -603,6 +699,7 @@
     height: 290px;
   }
 
+  .act-plantbug,
   .act-schema-sentinel,
   .act-flashplanner {
     height: auto;

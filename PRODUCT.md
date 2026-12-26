@@ -16,7 +16,7 @@ Nurlan Mammadli's personal portfolio (nurlanmammadli.vercel.app). It shows who h
 
 ## Positioning
 
-A CS student (UCF, May 2027) who ships real things across the stack: a native iOS app live on the App Store (PickUp UCF), AI developer tooling built in industry (PR-review VS Code extension, LLM benchmarking at Brown & Brown), an Army-sponsored senior design pipeline with measured results (Schema Sentinel, 137/137 impacted sites found), and hackathon builds (Lenny Roasts, FlashPlanner).
+A CS student (UCF, May 2027) who ships real things across the stack: a native iOS app live on the App Store (PickUp UCF), AI developer tooling built in industry (PR-review VS Code extension, LLM benchmarking at Brown & Brown), an open-source test-quality tool on npm (Plantbug, 56 of 120 planted bugs missed by existing tests in an 18-PR pilot), an Army-sponsored senior design pipeline with measured results (Schema Sentinel, 137/137 impacted sites found), and hackathon builds (Lenny Roasts, FlashPlanner).
 
 ## Operating Context
 
@@ -29,7 +29,7 @@ A CS student (UCF, May 2027) who ships real things across the stack: a native iO
 
 - The visitor must reach all content without completing any game, puzzle, or unlock. Playfulness is optional and takes seconds, never gates information.
 - No jokes about internships, hiring, "hire me" gags, or fake-system pranks.
-- Phone number is not shown publicly; email, LinkedIn, GitHub are the contact channels.
+- Phone number is not shown publicly (remove it from the resume PDF before publishing); email, LinkedIn, GitHub are the contact channels.
 - Must work well on mobile and meet WCAG 2.2 AA; motion respects `prefers-reduced-motion`.
 - A light/dark toggle sits in the header; it follows the system until used. No profile photo required.
 

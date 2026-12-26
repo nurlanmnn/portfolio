@@ -22,6 +22,7 @@ const projectPlots: Record<string, Plot> = {
   roomate: { x: -8, z: 0, height: 7.6, door: [-4.5, 0] },
   "schema-sentinel": { x: 0, z: -8, height: 10.4, door: [0, -4.5] },
   "lenny-roasts": { x: -8, z: 8, height: 4.6, door: [-4.5, 8] },
+  plantbug: { x: 7, z: 9.7, height: 3.5, door: [4.5, 9.7] },
   flashplanner: { x: 8, z: 0, height: 5.2, door: [8, 4.5] },
 }
 

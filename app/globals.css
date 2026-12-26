@@ -116,6 +116,10 @@ ul {
 
 /* Each project's colours: its homepage card, its building's panel, and the
    link that leads to its page. The page itself is in projects/[slug]/case.css. */
+.on-plantbug {
+  background: #ffd24d;
+  color: #10223a;
+}
 .on-schema-sentinel {
   background: #1d6b57;
   color: #ffffff;
@@ -135,6 +139,23 @@ ul {
 .on-flashplanner {
   background: #b9ccff;
   color: #10223a;
+}
+
+/* Plantbug's bug, on its card and its page. */
+.beetle .shell {
+  fill: #d93a34;
+}
+
+.beetle .dark {
+  fill: #10223a;
+}
+
+.beetle .legs {
+  fill: none;
+  stroke: #10223a;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- theme toggle ---------- */

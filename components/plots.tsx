@@ -3,6 +3,7 @@ import { Anybody } from "next/font/google"
 import Image from "next/image"
 import Link from "next/link"
 import "./plots.css"
+import { Beetle } from "@/components/beetle"
 import { PlayList } from "@/components/play-list"
 import { Title } from "@/components/title"
 import { projects } from "@/lib/data"
@@ -68,6 +69,8 @@ function Scene({ project }: { project: Project }) {
     />
   )
   switch (project.slug) {
+    case "plantbug":
+      return <Planted />
     case "schema-sentinel":
       return <Scan />
     case "pickup-ucf":
@@ -81,6 +84,54 @@ function Scene({ project }: { project: Project }) {
     default:
       return app
   }
+}
+
+/** The toy's code with all four bugs in it. The tests notice just one. */
+const planted: { code: string; bug?: "missed" | "caught" }[] = [
+  { code: 'if (code === "FREESHIP")' },
+  { code: "  return total * 0.9;", bug: "missed" },
+  { code: 'if (code !== "SAVE10")' },
+  { code: "  return total;", bug: "missed" },
+  { code: "if (total > 50)", bug: "missed" },
+  { code: "  return total * 0.8;", bug: "caught" },
+  { code: "return total;" },
+]
+
+function Planted() {
+  const bugs = planted.filter((l) => l.bug)
+  return (
+    <svg viewBox="0 0 560 316">
+      <path className="sheet" d="M0 316V14Q0 0 14 0H546Q560 0 560 14V316Z" />
+      {planted.map((line, i) => {
+        const n = bugs.indexOf(line)
+        return (
+          <g key={i} transform={`translate(0 ${16 + i * 42})`}>
+            {line.bug === "missed" && (
+              <rect className="hit" x="14" width="532" height="38" rx="6" style={vars({ "--i": n })} />
+            )}
+            <text x="28" y="26">
+              {line.code}
+            </text>
+            {line.bug && (
+              <g className="crawl" style={vars({ "--i": n })}>
+                <g className={line.bug === "caught" ? "caught" : undefined}>
+                  <Beetle x="484" y="-1" width="52" height="40" />
+                </g>
+              </g>
+            )}
+          </g>
+        )
+      })}
+      <g transform="translate(392 40) rotate(-5)">
+        <g className="passed">
+          <rect x="-82" y="-20" width="164" height="40" rx="8" />
+          <text y="8" textAnchor="middle">
+            2 tests passed
+          </text>
+        </g>
+      </g>
+    </svg>
+  )
 }
 
 /** 137 loose dots, found by a scan, gather into the number. */

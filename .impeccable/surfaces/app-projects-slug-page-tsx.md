@@ -15,6 +15,6 @@ THESIS: Each project is a poster you can play with. The title runs edge to edge 
 
 OWN-WORLD: Colours come from the homepage card, with a darker night pair. Titles are all Anybody, each at its own width and weight; text is Gabarito like the homepage.
 
-TOYS: Schema Sentinel finds 137 dots that gather into "137". PickUp UCF is a ball and hoop. Roomate splits and settles a bill. Lenny Roasts seats a score among 107. FlashPlanner orders seven stops.
+TOYS: Plantbug plants a bug in a line of code and runs the tests. Schema Sentinel finds 137 dots that gather into "137". PickUp UCF is a ball and hoop. Roomate splits and settles a bill. Lenny Roasts seats a score among 107. FlashPlanner orders seven stops.
 
 RULES: Every toy works by keyboard and says when its data is made up. The write-up is open on the page, never behind a click. Title sizes use measured widths in case.css: re-measure when a title, weight or letter-spacing changes. Share images are static files in public/projects/<slug>/share.png.
