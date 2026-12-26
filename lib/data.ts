@@ -20,6 +20,7 @@ export interface Project {
   github?: string
   demo?: string
   devpost?: string
+  npm?: string
   shots?: { kind: "phone" | "wide"; items: Shot[] }
   highlights: string[]
   problem?: string
@@ -81,6 +82,45 @@ export const personalInfo: PersonalInfo = {
 }
 
 export const projects: Project[] = [
+  {
+    id: "6",
+    slug: "plantbug",
+    title: "Plantbug",
+    description:
+      "An open-source CLI and GitHub Action that plants realistic bugs in the lines a pull request changed, reruns the tests, and reports the bugs they miss. Built for code written by AI agents.",
+    shortDescription:
+      "Plants bugs in a pull request to see if its tests notice. In an 18-PR pilot, tests missed 56 of 120.",
+    year: "Dec 2026–Present",
+    role: "Open Source",
+    tech: ["TypeScript", "Node.js", "GitHub Actions", "Claude API", "OpenAI API", "Ollama", "Vitest"],
+    github: "https://github.com/nurlanmnn/plantbug",
+    npm: "https://www.npmjs.com/package/plantbug",
+    shots: {
+      kind: "wide",
+      items: [
+        {
+          src: "/projects/plantbug/report.webp",
+          width: 2400,
+          height: 1240,
+          alt: "Terminal output of plantbug demo: the tests caught 1 of 3 planted bugs. Two missed bugs follow, each with its diff and what it would do in production: unknown codes silently accepted, and $50 orders losing the discount.",
+          caption: "The built-in demo, npx plantbug demo. It needs no API key",
+        },
+      ],
+    },
+    highlights: [
+      "Published on npm, with a GitHub Action and an agent skill",
+      "Pilot on 18 public pull requests: existing tests caught 64 of 120 planted bugs and missed 56",
+      "Median check took 27 seconds and cost half a cent",
+      "Supports Vitest, Jest, and pytest, or any custom test command",
+      "Runs on Anthropic, OpenAI, or local Ollama models with your own key",
+    ],
+    problem:
+      "When the same AI agent writes the code and its tests, passing tests don’t prove much. Coverage shows that a line ran, not that a test would fail if the line were wrong.",
+    contributions:
+      "Built a tool that reads a branch’s diff, asks an LLM for a handful of realistic bugs in the changed lines, and runs only the relevant tests on each one in a throwaway Git worktree. It posts one pull request comment with up to three missed bugs, each as a small diff and what it would do in production. It can also write a prompt that hands the missed bugs to a coding agent.",
+    challenges:
+      "Making the result trustworthy. Bugs that don’t compile or change nothing are dropped, so a build failure never counts as a catch. When an agent adds a missing test, it only counts if it passes on the original code, fails on the planted bug, and leaves the source untouched.",
+  },
   {
     id: "1",
     slug: "schema-sentinel",

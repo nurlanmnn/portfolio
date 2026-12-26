@@ -300,6 +300,11 @@ function PlaceDetails({ place }: { place: Place }) {
               App Store
             </a>
           )}
+          {project.npm && (
+            <a href={project.npm} target="_blank" rel="noopener noreferrer">
+              npm
+            </a>
+          )}
           {project.devpost && (
             <a href={project.devpost} target="_blank" rel="noopener noreferrer">
               Devpost

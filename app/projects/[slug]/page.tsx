@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import { Title } from "@/components/title"
 import { CodeSites } from "@/components/toys/code-sites"
 import { Court } from "@/components/toys/court"
+import { PlantedBugs } from "@/components/toys/planted-bugs"
 import { Receipt } from "@/components/toys/receipt"
 import { Route } from "@/components/toys/route"
 import { Theatre } from "@/components/toys/theatre"
@@ -26,6 +27,7 @@ const anybody = Anybody({
 
 /** Browser chrome, day and night. The pages' own colours are in case.css. */
 const chrome: Record<string, [day: string, night: string]> = {
+  plantbug: ["#ffd24d", "#3d2b06"],
   "schema-sentinel": ["#1d6b57", "#0b3027"],
   "pickup-ucf": ["#b4472e", "#4c1b0f"],
   roomate: ["#1c3faa", "#0f2260"],
@@ -102,6 +104,8 @@ function Phone({ shot }: { shot?: Shot }) {
 function Toy({ project }: { project: Project }) {
   const phone = <Phone shot={project.shots?.items[0]} />
   switch (project.slug) {
+    case "plantbug":
+      return <PlantedBugs />
     case "schema-sentinel":
       return <CodeSites />
     case "pickup-ucf":
@@ -130,6 +134,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       label: project.demo.includes("apps.apple.com") ? "Get it on the App Store" : "Live demo",
     },
     project.devpost && { href: project.devpost, label: "Devpost" },
+    project.npm && { href: project.npm, label: "Get it on npm" },
     project.github && { href: project.github, label: "Source on GitHub" },
   ].filter((l) => !!l)
   const kind = project.shots?.kind

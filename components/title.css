@@ -9,6 +9,12 @@
   white-space: nowrap;
 }
 
+.title-plantbug {
+  --line: 5.12;
+  --word: 5.12;
+  font-stretch: 105%;
+  font-weight: 850;
+}
 .title-schema-sentinel {
   --line: 7.28;
   --word: 3.6;
